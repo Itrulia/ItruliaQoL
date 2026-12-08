@@ -1,6 +1,6 @@
-## Interface: 120100, 120105, 16001, 20506, 50504
+## Interface: 120105, 120107, 16001, 20506, 50504
 ## Author: p3lim
-## Version: 18
+## Version: 19
 ## Title: Lib: EditMode
 ## Notes: Library that allows easy frame integration with Edit Mode
 ## OptionalDeps: LibStub

@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local addonName, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 -- Live previews of a module's own frame, shown at the top of its config page.
 --

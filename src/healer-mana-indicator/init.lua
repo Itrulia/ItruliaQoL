@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local addonName, ItruliaQoL = ... ---@type string, ItruliaQoL
 local moduleName = "HealerManaIndicator"
 
 local LSM = ItruliaQoL.LSM
@@ -49,12 +49,15 @@ function HealerManaIndicator:GenerateFrame(frameName, parent)
     frame.healers = {}
 
     function frame:IsHealer(unit)
-        return UnitExists(unit)
-            and UnitIsConnected(unit)
-            and (
-                UnitGroupRolesAssigned(unit) == "HEALER"
-                or UnitName(unit) == "Shambun"
-            )
+        if not UnitExists(unit) or not UnitIsConnected(unit) then
+            return false
+        end
+
+        local role = UnitGroupRolesAssigned(unit)
+        local name = UnitName(unit)
+
+        return (canaccessvalue(role) and role == "HEALER")
+            or (canaccessvalue(name) and name == "Shambun")
     end
 
     function frame:UpdateTextStyle(text)
@@ -219,7 +222,9 @@ function HealerManaIndicator:GenerateFrame(frameName, parent)
         end
 
         for index, healer in ipairs(self.healers) do
-            if UnitIsUnit(unit, healer) then
+            local isHealer = UnitIsUnit(unit, healer)
+
+            if canaccessvalue(isHealer) and isHealer then
                 self:UpdateManaText(index, healer)
 
                 return

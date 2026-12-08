@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local addonName, ItruliaQoL = ... ---@type string, ItruliaQoL
 local moduleName = "PetMissingIndicator"
 
 local LSM = ItruliaQoL.LSM

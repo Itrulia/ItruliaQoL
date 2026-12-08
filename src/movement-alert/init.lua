@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local addonName, ItruliaQoL = ... ---@type string, ItruliaQoL
 local moduleName = "MovementAlert"
 
 local LSM = ItruliaQoL.LSM
@@ -247,20 +247,20 @@ local function OnEvent(self, event, ...)
                 self.timeSpiralOn = nil;
             end
         elseif event == "UNIT_SPELLCAST_SENT" then
-            local spellId = select(4, ...)
+            local sentSpellId = select(4, ...)
 
-            if self.spellsToIgnoreGlowsFrom and self.spellsToIgnoreGlowsFrom[spellId] then
+            if self.spellsToIgnoreGlowsFrom and self.spellsToIgnoreGlowsFrom[sentSpellId] then
                 self.ignoreGlow = true
 
-                C_Timer.After(self.spellsToIgnoreGlowsFrom[spellId], function()
+                C_Timer.After(self.spellsToIgnoreGlowsFrom[sentSpellId], function()
                     self.ignoreGlow = false;
                 end)
             end
 
-            if self.spellsThatHaveTheirOwnGCD[spellId] then
+            if self.spellsThatHaveTheirOwnGCD[sentSpellId] then
                 self.ignoreMovementCd = true
 
-                C_Timer.After(self.spellsThatHaveTheirOwnGCD[spellId], function()
+                C_Timer.After(self.spellsThatHaveTheirOwnGCD[sentSpellId], function()
                     self.ignoreMovementCd = false;
                 end)
             end
@@ -271,6 +271,7 @@ local function OnEvent(self, event, ...)
 end
 
 function MovementAlert:GenerateFrame(name, parent)
+    ---@class MovementAlertFrame : Frame
     local frame = CreateFrame("frame", name, parent or UIParent)
     PixelUtil.SetPoint(frame, "CENTER", frame:GetParent() or UIParent, "CENTER", 0, 300)
     PixelUtil.SetSize(frame, 28, 28)

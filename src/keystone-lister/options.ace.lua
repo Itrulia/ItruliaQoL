@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "KeystoneLister"
 local KeystoneLister = ItruliaQoL:GetModule(moduleName)
@@ -12,7 +12,7 @@ function KeystoneLister:GetOptions(onChange)
         args = {
             description = {
                 type = "description",
-                name = "A movable button that lists a keystone in the group finder without opening it. Clicking it opens a menu of every key in the group; the listing goes up and Blizzard's edit screen opens on it, since the title is the one field no addon may set. Once you are listed the same button delists. Group members only appear if they run an addon that shares keystones, and listing needs you solo or leading the group\n\n",
+                name = "A movable button that lists a keystone in the group finder without you having to open it. Click it to pick from every keystone in your group. Once the listing is up, Blizzard's edit screen opens so you can set the title, since addons cannot set it. While you are listed, the same button delists the group. Group members only show up if they run an addon that shares keystones, and you have to be solo or the group leader to list.\n\n",
                 width = "full",
                 order = 1,
             },
@@ -100,6 +100,7 @@ function KeystoneLister:GetOptions(onChange)
                                 type = "toggle",
                                 width = "full",
                                 name = "Show tooltips",
+                                desc = "Shows what the button does when you hover it.",
                                 get = function()
                                     return KeystoneLister.db.showTooltips
                                 end,
@@ -198,7 +199,7 @@ function KeystoneLister:GetOptions(onChange)
                     preview = ItruliaQoL:CreatePreviewOption(KeystoneLister, 0, nil, KeystoneLister.pageListing),
                     requirementDescription = {
                         type = "description",
-                        name = "What the listing asks of applicants. Both are capped at your own item level and rating when the listing goes out, since the group finder refuses a listing you would not qualify for yourself.\n\n",
+                        name = "The requirements applicants must meet. When you list, both are capped at your own item level and rating, since the group finder rejects a listing you would not qualify for yourself.\n\n",
                         width = "full",
                         order = 1,
                     },
@@ -213,7 +214,7 @@ function KeystoneLister:GetOptions(onChange)
                                 type = "range",
                                 width = 0.9,
                                 name = "Required item level",
-                                desc = "0 asks for none.",
+                                desc = "0 means no requirement.",
                                 min = 0,
                                 max = 1000,
                                 step = 1,
@@ -228,8 +229,8 @@ function KeystoneLister:GetOptions(onChange)
                                 order = 2,
                                 type = "range",
                                 width = 0.9,
-                                name = "Required mythic+ rating",
-                                desc = "0 asks for none.",
+                                name = "Required Mythic+ rating",
+                                desc = "0 means no requirement.",
                                 min = 0,
                                 max = 5000,
                                 step = 10,

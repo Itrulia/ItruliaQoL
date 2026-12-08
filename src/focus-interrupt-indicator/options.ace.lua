@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 local LSM = ItruliaQoL.LSM
 
 local moduleName = "FocusInterruptIndicator"
@@ -13,7 +13,7 @@ function FocusInterruptIndicator:GetOptions(onChange)
             preview = ItruliaQoL:CreatePreviewOption(FocusInterruptIndicator),
             description = {
                 type = "description",
-                name = "Shows an alert when your focus casts an interruptable cast and you have your interrupt ready \n\n",
+                name = "Shows an alert when your focus starts an interruptible cast and your interrupt is ready\n\n",
                 width = "full",
                 order = 1,
             },
@@ -22,7 +22,7 @@ function FocusInterruptIndicator:GetOptions(onChange)
                 type = "toggle",
                 width = "full",
                 name = "Enable",
-                get = function() 
+                get = function()
                     return FocusInterruptIndicator.db.enabled
                 end,
                 set = function(_, value)
@@ -53,7 +53,7 @@ function FocusInterruptIndicator:GetOptions(onChange)
                         type = "color",
                         name = "Color",
                         width = 0.4,
-                        hasAlpha = true, 
+                        hasAlpha = true,
                         get = function()
                             local color = FocusInterruptIndicator.db.color
                             return color.r, color.g, color.b, color.a
@@ -75,7 +75,7 @@ function FocusInterruptIndicator:GetOptions(onChange)
                 name = "",
                 order = 5,
                 inline = true,
-                args = ItruliaQoL:createFontOptions(function() return FocusInterruptIndicator.db.font end, function() 
+                args = ItruliaQoL:createFontOptions(function() return FocusInterruptIndicator.db.font end, function()
                     onChange()
                 end)
             },
@@ -87,7 +87,7 @@ function FocusInterruptIndicator:GetOptions(onChange)
                 args = {
                     disclaimer = {
                         type = "description",
-                        name = "Unfortunately due to API restrictions, this sound will play even when your interrupt is not available or the cast is not interruptible \n\n",
+                        name = "Due to API restrictions, this sound plays even when your interrupt is unavailable or the cast is not interruptible\n\n",
                         width = "full",
                         order = 1,
                     },
@@ -95,7 +95,7 @@ function FocusInterruptIndicator:GetOptions(onChange)
                         order = 2,
                         type = "toggle",
                         name = "Play sound",
-                        get = function() 
+                        get = function()
                             return FocusInterruptIndicator.db.playSound
                         end,
                         set = function(_, value)
@@ -130,7 +130,7 @@ function FocusInterruptIndicator:GetOptions(onChange)
                         order = 1,
                         type = "toggle",
                         name = "Play TTS",
-                        get = function() 
+                        get = function()
                             return FocusInterruptIndicator.db.playTTS
                         end,
                         set = function(_, value)

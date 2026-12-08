@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "SummonHelper"
 local SummonHelper = ItruliaQoL:GetModule(moduleName)
@@ -46,7 +46,7 @@ function SummonHelper:GetEUIOptions()
                     {
                         type = "slider",
                         label = "Speed",
-                        tooltip = "Seconds for a full march around the frame, lower is faster",
+                        tooltip = "Seconds for one full lap around the frame. Lower is faster.",
                         min = 1,
                         max = 10,
                         step = 0.5,
@@ -147,7 +147,7 @@ function SummonHelper:GetEUIOptions()
             {
                 type = "input",
                 label = "Phrases",
-                tooltip = "Comma separated. A chat message containing any of these counts as asking for a summon",
+                tooltip = "Separate phrases with commas. A chat message that contains any of them counts as a summon request.",
                 get = function()
                     return SummonHelper.db.phrases
                 end,
@@ -161,7 +161,7 @@ function SummonHelper:GetEUIOptions()
                     {
                         type = "slider",
                         label = "Duration",
-                        tooltip = "For how many seconds the highlight and the reminder stay on screen",
+                        tooltip = "How many seconds the highlight and the reminder stay on screen.",
                         min = 5,
                         max = 60,
                         step = 1,
@@ -198,7 +198,7 @@ function SummonHelper:GetEUIOptions()
                     {
                         type = "slider",
                         label = "Spacing",
-                        tooltip = "Grows the highlight past the frame's edge, negative pulls it inside",
+                        tooltip = "Positive values grow the highlight past the frame's edge, negative values pull it inside.",
                         min = -5,
                         max = 5,
                         step = 1,
@@ -219,7 +219,7 @@ function SummonHelper:GetEUIOptions()
                     {
                         type = "toggle",
                         label = "Stone reminder",
-                        tooltip = "Warlock only. Shown when someone asks for a summon, unless the stone is on cooldown or the reminder already showed in the last 5 minutes",
+                        tooltip = "Warlock only. Shows when someone asks for a summon, unless the stone is on cooldown or the reminder already showed in the last 5 minutes.",
                         get = function()
                             return SummonHelper.db.stoneReminder
                         end,

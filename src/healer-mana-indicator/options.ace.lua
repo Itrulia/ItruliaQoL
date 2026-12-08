@@ -1,5 +1,4 @@
-local addonName, ItruliaQoL = ...
-local LSM = ItruliaQoL.LSM
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "HealerManaIndicator"
 local HealerManaIndicator = ItruliaQoL:GetModule(moduleName)
@@ -13,7 +12,7 @@ function HealerManaIndicator:GetOptions(onChange)
             preview = ItruliaQoL:CreatePreviewOption(HealerManaIndicator),
             description = {
                 type = "description",
-                name = "Shows the mana of your healers \n\n",
+                name = "Shows the mana of your healers.\n\n",
                 width = "full",
                 order = 1,
             },
@@ -108,7 +107,7 @@ function HealerManaIndicator:GetOptions(onChange)
                 name = "",
                 order = 6,
                 inline = true,
-                args = ItruliaQoL:createFontOptions(function() return HealerManaIndicator.db.font end, function() 
+                args = ItruliaQoL:createFontOptions(function() return HealerManaIndicator.db.font end, function()
                     onChange()
                 end)
             },

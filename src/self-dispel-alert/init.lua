@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local addonName, ItruliaQoL = ... ---@type string, ItruliaQoL
 local moduleName = "SelfDispelAlert"
 
 local LSM = ItruliaQoL.LSM
@@ -305,6 +305,7 @@ function SelfDispelAlert:ApplyGates()
 end
 
 function SelfDispelAlert:GenerateFrame(name, parent)
+    ---@class SelfDispelAlertFrame : Frame
     local frame = CreateFrame("frame", name, parent or UIParent)
     PixelUtil.SetPoint(frame, "CENTER", frame:GetParent() or UIParent, "CENTER", 0, -100)
     PixelUtil.SetSize(frame, 28, 28)

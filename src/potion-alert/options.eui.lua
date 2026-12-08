@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "PotionAlert"
 local PotionAlert = ItruliaQoL:GetModule(moduleName)
@@ -88,7 +88,7 @@ function PotionAlert:GetEUIOptions(pageName)
                     pair = {
                         {
                             type = "toggle",
-                            label = "Enable in m0/m+",
+                            label = "Enable in M0/M+",
                             get = function()
                                 return PotionAlert.db.enabledInDungeons
                             end,

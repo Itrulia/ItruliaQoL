@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "RuneforgeAlert"
 local RuneforgeAlert = ItruliaQoL:GetModule(moduleName)
@@ -31,7 +31,7 @@ local function createSetupOptions(onChange)
     local args = {
         description = {
             type = "description",
-            name = "Any rune checked here counts as correct, so a build with more than one acceptable runeforge stays quiet either way. A weapon with nothing checked is never checked at all\n\n",
+            name = "Any rune checked here counts as correct, so a build can accept more than one runeforge. A weapon with no runes checked is ignored\n\n",
             width = "full",
             order = 0,
         },
@@ -99,7 +99,7 @@ function RuneforgeAlert:GetOptions(onChange)
             preview = ItruliaQoL:CreatePreviewOption(RuneforgeAlert),
             description = {
                 type = "description",
-                name = "Shows an indicator text when your weapons don't have the correct enchants. Does not show mid combat/m+\n\n",
+                name = "Shows a text when your weapons don't have the correct runeforge. Hidden in combat and in Mythic+\n\n",
                 width = "full",
                 order = 1,
             },

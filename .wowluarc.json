@@ -1,0 +1,12 @@
+{
+  "flavors": ["retail", "forever"],
+  "library": ["libs/"],
+  "ignore": ["tools/"],
+  "globals": {
+    "read": ["ElvUI", "EllesmereUI", "AuraContainerSortMethod", "AuraContainerSortDirection"],
+    "write": ["ItruliaQoL"]
+  },
+  "diagnostics": {
+    "disable": ["shadowed-local"]
+  }
+}

@@ -1,10 +1,10 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "CursorCircle"
 local CursorCircle = ItruliaQoL:GetModule(moduleName)
 
 function CursorCircle:GetEUIOptions()
-    local function apply() 
+    local function apply()
         ItruliaQoL:ApplyModuleStyles(moduleName)
     end
 
@@ -12,7 +12,7 @@ function CursorCircle:GetEUIOptions()
         name = "Cursor Circle",
         rows = {
             {
-                text = "Puts a circle arounds your cursor",
+                text = "Draws a circle around your cursor.",
             },
             {
                 type = "toggle",

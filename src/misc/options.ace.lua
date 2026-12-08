@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "Misc"
 local Misc = ItruliaQoL:GetModule(moduleName)
@@ -11,7 +11,7 @@ function Misc:GetOptions(onChange)
         args = {
             description = {
                 type = "description",
-                name = "Smaller tweaks that do not warrant a module of their own\n\n",
+                name = "Small tweaks that don't need a module of their own.\n\n",
                 width = "full",
                 order = 1,
             },
@@ -33,7 +33,7 @@ function Misc:GetOptions(onChange)
                 type = "toggle",
                 width = "full",
                 name = "Auction house filter defaults",
-                desc = "Preselects 'Current expansion only' and 'Usable items only' in the auction house browse filters",
+                desc = "Preselects 'Current expansion only' and 'Usable items only' in the auction house browse filters.",
                 disabled = function()
                     return not Misc.db.enabled
                 end,

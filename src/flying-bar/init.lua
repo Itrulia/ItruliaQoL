@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local addonName, ItruliaQoL = ... ---@type string, ItruliaQoL
 local LEM = ItruliaQoL.LEM
 local LSM = ItruliaQoL.LSM
 local E = ItruliaQoL.E
@@ -40,7 +40,7 @@ local function OnUpdate(self)
     end
 end
 
-function OnEvent(self)
+local function OnEvent(self)
     local canGlide = ItruliaQoL:CanGlide()
     self:SetAlphaFromBoolean(canGlide, 1, 0)
 
@@ -63,11 +63,18 @@ function OnEvent(self)
         self.surge.cd:SetCooldown(whilringSurgeCd.startTime, whilringSurgeCd.duration)
     end
 
+    local vigorCount = vigorCharges.currentCharges
+    local secondWindCount = secondWindCharges.currentCharges
+
+    if not canaccessvalue(vigorCount) or not canaccessvalue(secondWindCount) then
+        return
+    end
+
     for i, bar in ipairs(self.vigor) do
-        if vigorCharges.currentCharges >= i then
+        if vigorCount >= i then
             bar:SetMinMaxValues(0, 1)
             bar:SetValue(1, Enum.StatusBarInterpolation.ExponentialEaseOut)
-        elseif vigorDuration and i == vigorCharges.currentCharges + 1 then
+        elseif vigorDuration and i == vigorCount + 1 then
             bar:SetTimerDuration(vigorDuration, Enum.StatusBarInterpolation.ExponentialEaseOut)
         else
             bar:SetMinMaxValues(0, 1)
@@ -76,10 +83,10 @@ function OnEvent(self)
 	end
 
     for i, bar in ipairs(self.secondWind) do
-        if secondWindCharges.currentCharges >= i then
+        if secondWindCount >= i then
             bar:SetMinMaxValues(0, 1)
             bar:SetValue(1, Enum.StatusBarInterpolation.ExponentialEaseOut)
-        elseif secondWindDuration and i == secondWindCharges.currentCharges + 1 then
+        elseif secondWindDuration and i == secondWindCount + 1 then
             bar:SetTimerDuration(secondWindDuration, Enum.StatusBarInterpolation.ExponentialEaseOut)
         else
             bar:SetMinMaxValues(0, 1)
@@ -138,6 +145,8 @@ function FlyingBar:GenerateFrame(name, parent)
     frame.speed.border = ItruliaQoL:CreateBorder(frame.speed)
     frame.speed.bg = ItruliaQoL:CreateBackground(frame.speed)
     frame.speed.textureBorder = FlyingBar:CreateTextureBorder(frame.speed)
+    ---@class FlyingBarSpeedTick : Texture
+    ---@field UpdatePosition fun(self: FlyingBarSpeedTick)
     frame.speed.tick = frame.speed:CreateTexture(nil, "OVERLAY")
     PixelUtil.SetWidth(frame.speed.tick, 1)
     frame.speed.tick:SetColorTexture(0, 0, 0, 1)
@@ -145,7 +154,7 @@ function FlyingBar:GenerateFrame(name, parent)
     frame.speed.tick:SetTexelSnappingBias(0)
 
     function frame.speed.tick:UpdatePosition()
-        local owner = self:GetParent();
+        local owner = self:GetParent() --[[@as StatusBar]]
         local width = owner:GetWidth();
         local pixelPerPower = width / select(2, owner:GetMinMaxValues())
 

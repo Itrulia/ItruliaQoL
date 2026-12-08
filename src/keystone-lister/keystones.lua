@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "KeystoneLister"
 local KeystoneLister = ItruliaQoL:GetModule(moduleName)
@@ -173,8 +173,10 @@ function KeystoneLister:GetGroupKeystones()
         if key and entry and not seen[key] then
             seen[key] = true
 
+            local unitName = UnitName(unit)
+
             entries[#entries + 1] = {
-                name = UnitName(unit) or key,
+                name = canaccessvalue(unitName) and unitName or key,
                 unit = unit,
                 level = entry.level,
                 challengeMapId = entry.challengeMapId,

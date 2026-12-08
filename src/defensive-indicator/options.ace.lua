@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "DefensiveIndicator"
 local DefensiveIndicator = ItruliaQoL:GetModule(moduleName)
@@ -47,8 +47,8 @@ local function createDefensiveOptions(onChange)
                     width = 1,
                     name = DefensiveIndicator.CategorySettings[category],
                     desc = category == DefensiveIndicator.categoryExternal
-                        and "Defensives other people cast on you. The same list on every class, since what you can be given has nothing to do with what you play"
-                        or "The ring colours itself by tier, and a higher tier takes the display off a lower one",
+                        and "Defensives other players cast on you. Every class has the same list, since what you can receive does not depend on your class."
+                        or "The ring takes the color of the tier. A higher tier replaces a lower one on the display.",
                     values = values,
                     get = function(_, spellId)
                         return DefensiveIndicator:IsAuraTracked(spellId)
@@ -126,7 +126,7 @@ function DefensiveIndicator:GetOptions(onChange)
         args = {
             description = {
                 type = "description",
-                name = "Shows a ring counting down the defensive you have active\n\n",
+                name = "Shows a ring that counts down your active defensive.\n\n",
                 width = "full",
                 order = 1,
             },
@@ -160,7 +160,7 @@ function DefensiveIndicator:GetOptions(onChange)
                                 type = "select",
                                 width = 0.75,
                                 name = "Display",
-                                desc = "Text only leaves just the name and the duration, with nothing drawn behind them",
+                                desc = "Text only shows the name and duration with nothing drawn behind them.",
                                 values = DefensiveIndicator.DisplaySettings,
                                 sorting = DefensiveIndicator.DisplayOrder,
                                 get = function()
@@ -276,7 +276,7 @@ function DefensiveIndicator:GetOptions(onChange)
                                 type = "color",
                                 width = 0.7,
                                 name = "Track color",
-                                desc = "The unfilled part behind the countdown. Drop the opacity to hide it",
+                                desc = "The unfilled part of the ring behind the countdown. Lower the opacity to zero to hide it.",
                                 hasAlpha = true,
                                 hidden = function()
                                     return DefensiveIndicator.db.display ~= DefensiveIndicator.displayCircle
@@ -305,7 +305,7 @@ function DefensiveIndicator:GetOptions(onChange)
                         args = {
                             description = {
                                 type = "description",
-                                name = "The name and the duration are one text, so they move and style together\n",
+                                name = "The name and duration share one text, so they move and are styled together.\n",
                                 width = "full",
                                 order = 1,
                             },
@@ -314,6 +314,7 @@ function DefensiveIndicator:GetOptions(onChange)
                                 type = "toggle",
                                 width = 0.75,
                                 name = "Show name",
+                                desc = "Shows the defensive's name above the duration.",
                                 get = function()
                                     return DefensiveIndicator.db.showName
                                 end,
@@ -435,7 +436,7 @@ function DefensiveIndicator:GetOptions(onChange)
                 args = {
                     description = {
                         type = "description",
-                        name = "The buffs that count as a defensive, split into the tiers the ring colours itself by. A higher tier takes the display off a lower one, and inside a tier the one that went up last wins. Externals are what other people cast on you, so they are tracked whatever you play\n\n",
+                        name = "The buffs that count as defensives, split into tiers that each give the ring its own color. A higher tier replaces a lower one, and within a tier the most recent one wins. Externals are cast on you by other players, so they are tracked on every class.\n\n",
                         width = "full",
                         order = 1,
                     },

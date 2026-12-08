@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local addonName, ItruliaQoL = ... ---@type string, ItruliaQoL
 local moduleName = "DefensiveIndicator"
 
 local LSM = ItruliaQoL.LSM
@@ -322,6 +322,7 @@ function DefensiveIndicator:GetSampleSpell()
 end
 
 local function createArcPart(parent)
+    ---@class DefensiveIndicatorArcPart : Frame
     local part = CreateFrame("frame", nil, parent)
 
     part.base = part:CreateTexture(nil, "BACKGROUND", nil, -8)

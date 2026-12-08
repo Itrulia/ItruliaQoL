@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "PreventRelease"
 local PreventRelease = ItruliaQoL:GetModule(moduleName)
@@ -8,7 +8,7 @@ function PreventRelease:GetEUIOptions()
         name = "Prevent Release",
         rows = {
             {
-                text = "Disable release button unless you hold down ctrl",
+                text = "Disables the release button unless you hold down Ctrl.",
             },
             {
                 type = "toggle",

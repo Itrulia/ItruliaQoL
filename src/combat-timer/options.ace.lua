@@ -1,5 +1,4 @@
-local addonName, ItruliaQoL = ...
-local LSM = ItruliaQoL.LSM
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "CombatTimer"
 local CombatTimer = ItruliaQoL:GetModule(moduleName)
@@ -13,7 +12,7 @@ function CombatTimer:GetOptions(onChange)
             preview = ItruliaQoL:CreatePreviewOption(CombatTimer),
             description = {
                 type = "description",
-                name = "Shows a combat timer \n\n",
+                name = "Shows how long you have been in combat.\n\n",
                 width = "full",
                 order = 1,
             },
@@ -57,7 +56,7 @@ function CombatTimer:GetOptions(onChange)
                     color = {
                         order = 2,
                         type = "color",
-                        name = "Combat starts color",
+                        name = "Color",
                         hasAlpha = true,
                         get = function()
                             local color = CombatTimer.db.color
@@ -80,7 +79,7 @@ function CombatTimer:GetOptions(onChange)
                 name = "",
                 order = 5,
                 inline = true,
-                args = ItruliaQoL:createFontOptions(function() return CombatTimer.db.font end, function() 
+                args = ItruliaQoL:createFontOptions(function() return CombatTimer.db.font end, function()
                     onChange()
                 end)
             },

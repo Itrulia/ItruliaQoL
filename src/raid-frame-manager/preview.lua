@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "RaidFrameManager"
 local RaidFrameManager = ItruliaQoL:GetModule(moduleName)

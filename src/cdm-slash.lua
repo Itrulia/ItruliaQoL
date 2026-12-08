@@ -1,6 +1,5 @@
-local addonName, namespace = ...
+local addonName, ItruliaQoL = ... ---@type string, ItruliaQoL
 
-local ItruliaQoL = LibStub("AceAddon-3.0"):GetAddon(addonName)
 local CDMSlash = ItruliaQoL:NewModule("CDMSlash")
 
 local InCombatLockdown = InCombatLockdown
@@ -11,8 +10,8 @@ frame:EnableKeyboard(true)
 frame:SetPropagateKeyboardInput(true)
 
 function frame:toggleCDM()
-	if InCombatLockdown() or not CooldownViewerSettings then 
-        return 
+	if InCombatLockdown() or not CooldownViewerSettings then
+        return
     end
 
 	if not CooldownViewerSettings:IsShown() then
@@ -22,7 +21,7 @@ function frame:toggleCDM()
 	end
 end
 
-function CDMSlash:OnEnable() 
+function CDMSlash:OnEnable()
     SLASH_CDMSC2 = "/cdm"
 
     function SlashCmdList.CDMSC(msg, editbox)

@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "NoTargetIndicator"
 local NoTargetIndicator = ItruliaQoL:GetModule(moduleName)
@@ -48,7 +48,7 @@ function NoTargetIndicator:GetEUIOptions()
     local rows = {
         {
             type = "toggle",
-            label = "Include friendly target as valid target",
+            label = "Count friendly targets",
             get = function()
                 return NoTargetIndicator.db.friendlyisValidTarget
             end,

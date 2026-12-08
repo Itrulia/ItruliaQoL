@@ -1,5 +1,4 @@
-local addonName, ItruliaQoL = ...
-local LSM = ItruliaQoL.LSM
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "PetMissingIndicator"
 local PetMissingIndicator = ItruliaQoL:GetModule(moduleName)
@@ -13,7 +12,7 @@ function PetMissingIndicator:GetOptions(onChange)
             preview = ItruliaQoL:CreatePreviewOption(PetMissingIndicator),
             description = {
                 type = "description",
-                name =  "Displays a text when you are a pet spec and your pet is missing\n\n",
+                name =  "Shows a text when you play a pet spec and your pet is missing.\n\n",
                 width = "full",
                 order = 1,
             },
@@ -75,7 +74,7 @@ function PetMissingIndicator:GetOptions(onChange)
                 name = "",
                 order = 5,
                 inline = true,
-                args = ItruliaQoL:createFontOptions(function() return PetMissingIndicator.db.font end, function() 
+                args = ItruliaQoL:createFontOptions(function() return PetMissingIndicator.db.font end, function()
                     onChange()
                 end)
             }

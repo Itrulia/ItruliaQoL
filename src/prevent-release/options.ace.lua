@@ -1,5 +1,4 @@
-local addonName, ItruliaQoL = ...
-local LSM = ItruliaQoL.LSM
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "PreventRelease"
 local PreventRelease = ItruliaQoL:GetModule(moduleName)
@@ -12,7 +11,7 @@ function PreventRelease:GetOptions(onChange)
         args = {
             description = {
                 type = "description",
-                name =  "Disable release button unless you hold down ctrl\n\n",
+                name =  "Disables the release button unless you hold down Ctrl.\n\n",
                 width = "full",
                 order = 1,
             },
@@ -21,7 +20,7 @@ function PreventRelease:GetOptions(onChange)
                 type = "toggle",
                 width = "full",
                 name = "Enable",
-                get = function() 
+                get = function()
                     return PreventRelease.db.enabled
                 end,
                 set = function(_, value)

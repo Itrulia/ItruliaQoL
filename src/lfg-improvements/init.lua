@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local addonName, ItruliaQoL = ... ---@type string, ItruliaQoL
 local moduleName = "LFGImprovements"
 
 local LFGImprovements = ItruliaQoL:NewModule(moduleName)

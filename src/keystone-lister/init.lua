@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local addonName, ItruliaQoL = ... ---@type string, ItruliaQoL
 local moduleName = "KeystoneLister"
 
 local LSM = ItruliaQoL.LSM
@@ -95,7 +95,7 @@ function KeystoneLister:GetTooltip(state)
         return "Removes your group from the group finder."
     end
 
-    return "Pick a keystone from the group to list your group. |cffff8000Due to a limitation by the WoW API|r you will have to adjust the title yourself."
+    return "Pick a keystone from your group to list it. |cffff8000Due to a WoW API limitation|r you have to set the title yourself."
 end
 
 -- Blizzard's group finder loads on demand, so PVEFrame_ShowFrame does not exist until something has loaded it.
@@ -124,7 +124,7 @@ function KeystoneLister:FallBackToGroupFinder()
 
     -- Dungeons is pre-picked so you just have to click the button
     self:SelectDungeonCategory()
-    ItruliaQoL:Print("|cffff8000Due to a limitation by the WoW API|r I could not list the key without a title. Opened the group finder with |cffffd100Dungeons|r pre-selected. Click |cffffd100Start a Group|r once, then the button starts working.")
+    ItruliaQoL:Print("|cffff8000Due to a WoW API limitation|r the key could not be listed without a title. The group finder is now open with |cffffd100Dungeons|r selected. Click |cffffd100Start a Group|r once, and the button works from then on.")
 end
 
 function KeystoneLister:OpenListingEdit()
@@ -166,7 +166,7 @@ function KeystoneLister:NoticeTitle()
     end
 
     self.titleNoticeShown = true
-    ItruliaQoL:Print("|cffff8000Due to a limitation by the WoW API|r only Blizzard's own group finder may set the title of a group. Edit the title and then press |cffffd100Update|r.")
+    ItruliaQoL:Print("|cffff8000Due to a WoW API limitation|r only Blizzard's group finder can set a group's title. Edit the title, then press |cffffd100Update|r.")
 end
 
 function KeystoneLister:SelectDungeonCategory()

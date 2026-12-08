@@ -1,9 +1,7 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "DefensiveIndicator"
 local DefensiveIndicator = ItruliaQoL:GetModule(moduleName)
-
-local issecretvalue = issecretvalue or function() return false end
 
 -- Where the live display comes from. Addon code cannot read a player's auras in combat
 -- on 12.1, even outside restricted content, so presence comes from the engine: an

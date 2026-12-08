@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local addonName, ItruliaQoL = ... ---@type string, ItruliaQoL
 local moduleName = "RaidFrameManager"
 
 local LSM = ItruliaQoL.LSM
@@ -218,6 +218,9 @@ function RaidFrameManager:GenerateFrame(name, parent)
             return existing
         end
 
+        ---@class RaidFrameManagerButton : Button
+        ---@field spec table?
+        ---@field usable boolean?
         local btn = CreateFrame("Button", "$parent_Button" .. index, self)
         self.buttons[index] = btn
 
@@ -233,29 +236,29 @@ function RaidFrameManager:GenerateFrame(name, parent)
         btn.highlight:SetColorTexture(1, 1, 1, 0.12)
 
         local owner = self
-        btn:SetScript("OnClick", function(button)
-            if owner.isPreview or not button.usable or not button.spec then
+        btn:SetScript("OnClick", function()
+            if owner.isPreview or not btn.usable or not btn.spec then
                 return
             end
 
-            button.spec.onClick()
+            btn.spec.onClick()
         end)
 
-        btn:SetScript("OnEnter", function(button)
-            local spec = button.spec
+        btn:SetScript("OnEnter", function()
+            local spec = btn.spec
 
             if not spec or not RaidFrameManager.db.showTooltips then
                 return
             end
 
-            GameTooltip:SetOwner(button, "ANCHOR_TOP")
+            GameTooltip:SetOwner(btn, "ANCHOR_TOP")
             GameTooltip:AddLine(spec.name)
 
             if spec.tooltip then
                 GameTooltip:AddLine(spec.tooltip, 1, 1, 1, true)
             end
 
-            if not button.usable then
+            if not btn.usable then
                 GameTooltip:AddLine(RaidFrameManager:GetUnusableReason(spec), 1, 0.2, 0.2, true)
             end
 

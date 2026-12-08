@@ -1,5 +1,4 @@
-local addonName, ItruliaQoL = ...
-local LSM = ItruliaQoL.LSM
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "FocusTargetMarker"
 local FocusTargetMarker = ItruliaQoL:GetModule(moduleName)
@@ -32,7 +31,7 @@ function FocusTargetMarker:GetOptions(onChange)
         args = {
             description = {
                 type = "description",
-                name =  "Creates a macro called FocusTargetMarker which automatically marks your mouseover or target with the configured raid marker\n\n",
+                name =  "Creates a macro called FocusTargetMarker that marks your mouseover or target with the chosen raid marker.\n\n",
                 width = "full",
                 order = 1,
             },
@@ -41,7 +40,7 @@ function FocusTargetMarker:GetOptions(onChange)
                 type = "toggle",
                 width = "full",
                 name = "Enable",
-                get = function() 
+                get = function()
                     return FocusTargetMarker.db.enabled
                 end,
                 set = function(_, value)
@@ -54,7 +53,7 @@ function FocusTargetMarker:GetOptions(onChange)
                 type = "toggle",
                 width = "full",
                 name = "Announce on ready check",
-                get = function() 
+                get = function()
                     return FocusTargetMarker.db.announce
                 end,
                 set = function(_, value)

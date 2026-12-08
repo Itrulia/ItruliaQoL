@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "DeathAlert"
 local DeathAlert = ItruliaQoL:GetModule(moduleName)
@@ -175,7 +175,7 @@ function DeathAlert:GetEUIOptions(pageName)
                 {
                     type = "input",
                     label = "Whitelist names",
-                    tooltip = "Comma seperated list of names",
+                    tooltip = "Only alert for these players. Separate names with commas.",
                     get = function()
                         return DeathAlert.db.whitelist
                     end,
@@ -186,7 +186,7 @@ function DeathAlert:GetEUIOptions(pageName)
                 {
                     type = "input",
                     label = "Blacklist names",
-                    tooltip = "Comma seperated list of names",
+                    tooltip = "Never alert for these players. Separate names with commas. Ignored while the whitelist has names.",
                     disabled = function()
                         return DeathAlert.db.whitelist ~= nil and DeathAlert.db.whitelist ~= ""
                     end,
@@ -198,13 +198,13 @@ function DeathAlert:GetEUIOptions(pageName)
                     end,
                 },
                 {
-                    header = "Settings based on dead player's role",
+                    header = "Settings by the dead player's role",
                 },
                 {
-                    text = "These settings only work while in a raid as you might not care about a dps standing in fire ;)",
+                    text = "These settings only apply in a raid, where you might not care about a DPS standing in fire ;)",
                 },
                 {
-                    text = "Empty settings will fallback to the settings above",
+                    text = "Empty settings fall back to the settings above.",
                 },
                 {
                     header = "DPS",

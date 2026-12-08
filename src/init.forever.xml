@@ -1,3 +1,8 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Include file="righteous-fury-alert\init.xml"/>
+
+	<Include file="bag-cleaner\init.xml"/>
+	<Include file="gear-swap\init.xml"/>
+
 	<Include file="macro-factory\forever-macros\init.xml"/>
 </Ui>

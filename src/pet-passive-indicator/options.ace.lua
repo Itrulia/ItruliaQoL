@@ -1,5 +1,4 @@
-local addonName, ItruliaQoL = ...
-local LSM = ItruliaQoL.LSM
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "PetPassiveIndicator"
 local PetPassiveIndicator = ItruliaQoL:GetModule(moduleName)
@@ -13,7 +12,7 @@ function PetPassiveIndicator:GetOptions(onChange)
             preview = ItruliaQoL:CreatePreviewOption(PetPassiveIndicator),
             description = {
                 type = "description",
-                name =  "Displays a text when you have a pet and it's set to passive\n\n",
+                name =  "Shows a text when your pet is set to passive.\n\n",
                 width = "full",
                 order = 1,
             },
@@ -75,7 +74,7 @@ function PetPassiveIndicator:GetOptions(onChange)
                 name = "",
                 order = 5,
                 inline = true,
-                args = ItruliaQoL:createFontOptions(function() return PetPassiveIndicator.db.font end, function() 
+                args = ItruliaQoL:createFontOptions(function() return PetPassiveIndicator.db.font end, function()
                     onChange()
                 end)
             }

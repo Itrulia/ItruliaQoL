@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 local moduleName = "MacroFactory"
 local MacroFactory = ItruliaQoL:GetModule(moduleName)
 
@@ -10,7 +10,7 @@ end
 MacroFactory:RegisterMacro({
     group = "Death Knight",
     name = "DA",
-    desc = "Puts Death's Advance in a castsequence macro to not accidentally consume both charges",
+    desc = "Puts Death's Advance in a castsequence so you don't accidentally use both charges",
     icon = 48265, -- Death's Advance
     create = function(name)
         local body = table.concat({
@@ -103,7 +103,7 @@ MacroFactory:RegisterMacro({
     group = "Death Knight",
     subgroup = "Frost",
     name = "Frostbane",
-    desc = "Combines Frostbane and Glacial Advance into 1 macro, will use Frostbane when available else casts Glacial Advance",
+    desc = "Combines Frostbane and Glacial Advance into one macro. Casts Frostbane when it's available, otherwise Glacial Advance",
     icon = 1273742, -- Frost Bane
     create = function(name)
         local body = table.concat({
@@ -121,7 +121,7 @@ MacroFactory:RegisterMacro({
     group = "Death Knight",
     subgroup = "Unholy",
     name = "Scourge Strike",
-    desc = "Combines Scourge Strike and the pet ability Claw, to fix your Ghoul sometimes not casting Claw enough",
+    desc = "Combines Scourge Strike with your Ghoul's Claw, since the Ghoul doesn't always cast Claw often enough on its own",
     icon = 55090, -- Scourge Strike
     create = function(name)
         local body = table.concat({
@@ -138,7 +138,7 @@ MacroFactory:RegisterMacro({
     group = "Death Knight",
     subgroup = "Unholy",
     name = "Death Coil",
-    desc = "Combines Death Coil and the pet ability Claw, to fix your Ghoul sometimes not casting Claw enough",
+    desc = "Combines Death Coil with your Ghoul's Claw, since the Ghoul doesn't always cast Claw often enough on its own",
     icon = 333470, -- Death Coil
     create = function(name)
         local body = table.concat({

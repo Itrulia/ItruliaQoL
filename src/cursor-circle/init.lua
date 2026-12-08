@@ -1,6 +1,5 @@
-local addonName, ItruliaQoL = ...
+local addonName, ItruliaQoL = ... ---@type string, ItruliaQoL
 local moduleName = "CursorCircle"
-local E = ItruliaQoL.E
 
 local CursorCircle = ItruliaQoL:NewModule(moduleName)
 

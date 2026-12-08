@@ -1,5 +1,4 @@
-local addonName, ItruliaQoL = ...
-local LSM = ItruliaQoL.LSM
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "RepairIndicator"
 local RepairIndicator = ItruliaQoL:GetModule(moduleName)
@@ -13,7 +12,7 @@ function RepairIndicator:GetOptions(onChange)
             preview = ItruliaQoL:CreatePreviewOption(RepairIndicator),
             description = {
                 type = "description",
-                name =  "Displays a text when one of your items is broken or about to be\n\n",
+                name =  "Shows a text when one of your items is broken or about to break.\n\n",
                 width = "full",
                 order = 1,
             },
@@ -75,7 +74,7 @@ function RepairIndicator:GetOptions(onChange)
                 name = "",
                 order = 5,
                 inline = true,
-                args = ItruliaQoL:createFontOptions(function() return RepairIndicator.db.font end, function() 
+                args = ItruliaQoL:createFontOptions(function() return RepairIndicator.db.font end, function()
                     onChange()
                 end)
             }

@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "SummonHelper"
 local SummonHelper = ItruliaQoL:GetModule(moduleName)
@@ -12,7 +12,7 @@ function SummonHelper:GetOptions(onChange)
             preview = ItruliaQoL:CreatePreviewOption(SummonHelper),
             description = {
                 type = "description",
-                name = "Highlight raid frames when someone asks for a summon and tells the Warlock to put up a Summon Stone\n\n",
+                name = "Highlights the raid frame of anyone who asks for a summon, and reminds you to put down a summoning stone if you play a Warlock.\n\n",
                 width = "full",
                 order = 1,
             },
@@ -40,7 +40,7 @@ function SummonHelper:GetOptions(onChange)
                         type = "input",
                         width = "full",
                         name = "Phrases",
-                        desc = "Comma separated. A chat message containing any of these counts as asking for a summon",
+                        desc = "Separate phrases with commas. A chat message that contains any of them counts as a summon request.",
                         get = function()
                             return SummonHelper.db.phrases
                         end,
@@ -53,7 +53,7 @@ function SummonHelper:GetOptions(onChange)
                         order = 2,
                         type = "range",
                         name = "Duration",
-                        desc = "For how many seconds the highlight and the reminder stay on screen",
+                        desc = "How many seconds the highlight and the reminder stay on screen.",
                         min = 5,
                         max = 60,
                         step = 1,
@@ -86,7 +86,7 @@ function SummonHelper:GetOptions(onChange)
                         order = 4,
                         type = "range",
                         name = "Spacing",
-                        desc = "Grows the highlight past the frame's edge, negative pulls it inside",
+                        desc = "Positive values grow the highlight past the frame's edge, negative values pull it inside.",
                         min = -5,
                         max = 5,
                         step = 1,
@@ -174,7 +174,7 @@ function SummonHelper:GetOptions(onChange)
                         order = 9,
                         type = "range",
                         name = "Speed",
-                        desc = "Seconds for a full march around the frame, lower is faster",
+                        desc = "Seconds for one full lap around the frame. Lower is faster.",
                         min = 1,
                         max = 10,
                         step = 0.5,
@@ -221,7 +221,7 @@ function SummonHelper:GetOptions(onChange)
                         type = "toggle",
                         width = "full",
                         name = "Remind me to put down a summoning stone",
-                        desc = "Warlock only. Shown when someone asks for a summon, unless the stone is on cooldown or the reminder already showed in the last 5 minutes",
+                        desc = "Warlock only. Shows when someone asks for a summon, unless the stone is on cooldown or the reminder already showed in the last 5 minutes.",
                         get = function()
                             return SummonHelper.db.stoneReminder
                         end,

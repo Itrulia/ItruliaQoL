@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local addonName, ItruliaQoL = ... ---@type string, ItruliaQoL
 local moduleName = "FriendlyNameplates"
 local LSM = ItruliaQoL.LSM
 
@@ -57,7 +57,7 @@ function FriendlyNameplates:RefreshConfig()
         local frame = self:EnsureFrame()
 
         frame:SetScript("OnEvent", OnEvent)
-        OnEvent(frame)
+        OnEvent()
     elseif self.frame then
         self.frame:SetScript("OnEvent", nil)
     end
@@ -77,7 +77,7 @@ end
 function FriendlyNameplates:RegisterOptions(parentOptions)
     parentOptions.args[moduleName] = self:GetOptions(function()
         if self.frame then
-            OnEvent(self.frame)
+            OnEvent()
         end
     end)
 end

@@ -1,5 +1,4 @@
-local addonName, ItruliaQoL = ...
-local LSM = ItruliaQoL.LSM
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "RaidFrameManager"
 local RaidFrameManager = ItruliaQoL:GetModule(moduleName)
@@ -49,7 +48,7 @@ function RaidFrameManager:GetOptions(onChange)
         args = {
             description = {
                 type = "description",
-                name = "Replaces Blizzard's raid frame manager with a movable bar of group actions and your own pull timers. The bar hides itself in combat, and while you are in a group without lead or assist, where none of its buttons can be pressed anyway\n\n",
+                name = "Replaces Blizzard's raid frame manager with a movable bar of group actions and your own pull timers. The bar hides in combat, and while you are in a group without lead or assist, since none of its buttons work then.\n\n",
                 width = "full",
                 order = 1,
             },
@@ -83,6 +82,7 @@ function RaidFrameManager:GetOptions(onChange)
                                 type = "toggle",
                                 width = "full",
                                 name = "Only show in a group",
+                                desc = "Hides the bar while you are on your own.",
                                 get = function()
                                     return RaidFrameManager.db.onlyInGroup
                                 end,

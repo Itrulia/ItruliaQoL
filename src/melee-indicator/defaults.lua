@@ -1,5 +1,4 @@
-local addonName, ItruliaQoL = ...
-local LSM = ItruliaQoL.LSM
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "MeleeIndicator"
 local MeleeIndicator = ItruliaQoL:GetModule(moduleName)

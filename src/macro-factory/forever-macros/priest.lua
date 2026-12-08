@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 local moduleName = "MacroFactory"
 local MacroFactory = ItruliaQoL:GetModule(moduleName)
 
@@ -21,11 +21,17 @@ MacroFactory:RegisterMacro({
     end
 })
 
+MacroFactory:RegisterMouseoverMacros("Priest", {
+    { subgroup = "Dispels", name = "Dispel Magic", spellId = 527 },     -- Dispel Magic
+    { subgroup = "Dispels", name = "Cure Disease", spellId = 528 },     -- Cure Disease
+    { subgroup = "Dispels", name = "Abolish Disease", spellId = 552 },  -- Abolish Disease
+})
+
 -- PI:Set
 MacroFactory:RegisterMacro({
     group = "Priest",
     name = "PI:Set",
-    desc = "Requires there to be another macro called `PI` that contains `] Power Infusion`, this will automatically update that macro with your targets name so you can use focus for interrupting",
+    desc = "Updates the `PI` macro with your target's name, so your focus stays free for interrupts. Requires a macro called `PI` that contains `] Power Infusion`",
     icon = 10060, -- Power Infusion
     create = function(name)
         -- Long string so the literal \n in the pattern is preserved for the macro.

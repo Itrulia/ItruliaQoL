@@ -1,5 +1,4 @@
-local addonName, ItruliaQoL = ...
-local LSM = ItruliaQoL.LSM
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "CharacterIndicator"
 local CharacterIndicator = ItruliaQoL:GetModule(moduleName)
@@ -13,7 +12,7 @@ function CharacterIndicator:GetOptions(onChange)
             preview = ItruliaQoL:CreatePreviewOption(CharacterIndicator),
             description = {
                 type = "description",
-                name =  "Creates an indicator that is always on during combat indicating where you are\n\n",
+                name =  "Shows a marker during combat so you can see where your character is.\n\n",
                 width = "full",
                 order = 1,
             },
@@ -22,7 +21,7 @@ function CharacterIndicator:GetOptions(onChange)
                 type = "toggle",
                 width = "full",
                 name = "Enable",
-                get = function(info) 
+                get = function(info)
                     return CharacterIndicator.db.enabled
                 end,
                 set = function(info, value)
@@ -53,7 +52,7 @@ function CharacterIndicator:GetOptions(onChange)
                         type = "color",
                         name = "Color",
                         width = 0.4,
-                        hasAlpha = true, 
+                        hasAlpha = true,
                         get = function()
                             local color = CharacterIndicator.db.color
                             return color.r, color.g, color.b, color.a
@@ -75,7 +74,7 @@ function CharacterIndicator:GetOptions(onChange)
                 name = "",
                 order = 5,
                 inline = true,
-                args = ItruliaQoL:createFontOptions(function() return CharacterIndicator.db.font end, function() 
+                args = ItruliaQoL:createFontOptions(function() return CharacterIndicator.db.font end, function()
                     onChange()
                 end)
             },

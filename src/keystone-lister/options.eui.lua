@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "KeystoneLister"
 local KeystoneLister = ItruliaQoL:GetModule(moduleName)
@@ -41,7 +41,7 @@ local function displayRows(apply, onChange)
         {
             type = "toggle",
             label = "Show tooltips",
-            tooltip = "Shows what the button does, and why it is dimmed, when you hover it.",
+            tooltip = "Shows what the button does when you hover it.",
             get = function()
                 return KeystoneLister.db.showTooltips
             end,
@@ -146,13 +146,13 @@ end
 
 local function listingRows()
     return {
-        { text = "What the listing asks of applicants. Both are capped at your own item level and rating when the listing goes out, since the group finder refuses a listing you would not qualify for yourself." },
+        { text = "The requirements applicants must meet. When you list, both are capped at your own item level and rating, since the group finder rejects a listing you would not qualify for yourself." },
         {
             pair = {
                 {
                     type = "slider",
                     label = "Item level",
-                    tooltip = "0 asks for none.",
+                    tooltip = "0 means no requirement.",
                     min = 0,
                     max = 1000,
                     step = 1,
@@ -166,7 +166,7 @@ local function listingRows()
                 {
                     type = "slider",
                     label = "Mythic+ rating",
-                    tooltip = "0 asks for none.",
+                    tooltip = "0 means no requirement.",
                     min = 0,
                     max = 5000,
                     step = 10,

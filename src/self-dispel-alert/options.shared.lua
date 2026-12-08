@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "SelfDispelAlert"
 local SelfDispelAlert = ItruliaQoL:GetModule(moduleName)

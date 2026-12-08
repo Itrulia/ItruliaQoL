@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "DefensiveIndicator"
 local DefensiveIndicator = ItruliaQoL:GetModule(moduleName)
@@ -12,7 +12,7 @@ function DefensiveIndicator:GetEUIOptions(pageName)
     local function apply() ItruliaQoL:ApplyModuleStyles(moduleName) end
 
     if pageName == DefensiveIndicator.pageDefensives then
-        local externalTip = "Defensives other people cast on you. The same list on every class, since what you can be given has nothing to do with what you play"
+        local externalTip = "Defensives other players cast on you. Every class has the same list, since what you can receive does not depend on your class."
 
         local function categoryColumn(class, category)
             local spellIds = class.categories[category]
@@ -27,7 +27,7 @@ function DefensiveIndicator:GetEUIOptions(pageName)
                 type = "multiselect",
                 label = DefensiveIndicator.CategorySettings[category],
                 tooltip = isExternal and externalTip
-                    or "The ring colours itself by tier, and a higher tier takes the display off a lower one",
+                    or "The ring takes the color of the tier. A higher tier replaces a lower one on the display.",
                 items = DefensiveIndicator:GetAuraItems(spellIds),
                 width = 150,
                 maxVisible = 9,
@@ -93,7 +93,7 @@ function DefensiveIndicator:GetEUIOptions(pageName)
     local trackRow = {
         type = "color",
         label = "Track color",
-        tooltip = "The unfilled part behind the countdown. Drop the opacity to hide it",
+        tooltip = "The unfilled part of the ring behind the countdown. Lower the opacity to zero to hide it.",
         hasAlpha = true,
         get = function()
             local color = DefensiveIndicator.db.backgroundColor
@@ -266,7 +266,7 @@ function DefensiveIndicator:GetEUIOptions(pageName)
                     {
                         type = "select",
                         label = "Display",
-                        tooltip = "Text only leaves just the name and the duration, with nothing drawn behind them",
+                        tooltip = "Text only shows the name and duration with nothing drawn behind them.",
                         values = DefensiveIndicator.DisplaySettings,
                         order = DefensiveIndicator.DisplayOrder,
                         rebuild = true,
@@ -302,7 +302,7 @@ function DefensiveIndicator:GetEUIOptions(pageName)
                     {
                         type = "toggle",
                         label = "Show name",
-                        tooltip = "The defensive's name, above the duration",
+                        tooltip = "Shows the defensive's name above the duration.",
                         get = function()
                             return DefensiveIndicator.db.showName
                         end,
@@ -327,7 +327,7 @@ function DefensiveIndicator:GetEUIOptions(pageName)
                             disabled = function()
                                 return not DefensiveIndicator.db.showDuration
                             end,
-                            disabledTooltip = "Show duration has to be on before its precision means anything.",
+                            disabledTooltip = "Turn on Show duration to set its precision.",
                             rows = {
                                 {
                                     type = "slider",

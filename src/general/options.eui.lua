@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 function ItruliaQoL:GetGeneralEUIOptions()
     local rows = {}

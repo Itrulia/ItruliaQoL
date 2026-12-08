@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "MacroFactory"
 local MacroFactory = ItruliaQoL:GetModule(moduleName)
@@ -31,7 +31,7 @@ function MacroFactory:GetEUIOptions()
     end
 
     local rows = {
-        { text = "Click an icon to create that macro. If one with the same name already exists you'll be asked before it's overwritten. Macros you've already made show greyed out." },
+        { text = "Click an icon to create that macro. If one with the same name already exists, you'll be asked before it's overwritten. Macros you already have are greyed out." },
     }
 
     for _, group in ipairs(self:GetGroupedMacros()) do

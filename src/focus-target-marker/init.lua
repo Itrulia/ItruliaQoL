@@ -1,6 +1,5 @@
-local addonName, ItruliaQoL = ...
+local addonName, ItruliaQoL = ... ---@type string, ItruliaQoL
 local moduleName = "FocusTargetMarker"
-local LSM = ItruliaQoL.LSM
 
 local FocusTargetMarker = ItruliaQoL:NewModule(moduleName)
 
@@ -49,7 +48,7 @@ function FocusTargetMarker:GenerateFrame(name, parent)
         local icon = 132219 -- rogue kick icon
         local content = "/focus [@mouseover, harm, nodead][]\n/tm [@mouseover, harm, nodead][] " .. marker
 
-        local ok, err = pcall(function()
+        pcall(function()
             local slotIndex = GetMacroIndexByName(macroName)
 
             if slotIndex and slotIndex > 0 then

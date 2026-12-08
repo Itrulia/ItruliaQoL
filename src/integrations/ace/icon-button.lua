@@ -1,12 +1,10 @@
-local addonName, ItruliaQoL = ...
-
 -- A compact execute control for AceConfig: a spell icon framed by a 1px border
 -- with the macro name shown underneath. AceConfigDialog uses it via
 -- `dialogControl = "ItruliaMacroIcon"` and drives it through SetImage /
 -- SetImageSize / SetLabel / OnClick.
 local AceGUI = LibStub("AceGUI-3.0")
 
-local widgetType, widgetVersion = "ItruliaMacroIcon", 4
+local widgetType, widgetVersion = "ItruliaMacroIcon", 5
 
 if (AceGUI:GetWidgetVersion(widgetType) or 0) >= widgetVersion then
     return
@@ -134,6 +132,9 @@ local function Constructor()
     frame:SetScript("OnEnter", Control_OnEnter)
     frame:SetScript("OnLeave", Control_OnLeave)
     frame:SetScript("OnClick", Control_OnClick)
+    frame:SetScript("OnReceiveDrag", function(widgetFrame)
+        Control_OnClick(widgetFrame)
+    end)
 
     local border = frame:CreateTexture(nil, "BACKGROUND")
     border:SetColorTexture(0, 0, 0, 1)

@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 -- AceConfig host for the module previews (the shared core lives in src/preview.lua).
 --

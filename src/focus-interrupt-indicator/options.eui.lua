@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "FocusInterruptIndicator"
 local FocusInterruptIndicator = ItruliaQoL:GetModule(moduleName)
@@ -16,7 +16,7 @@ function FocusInterruptIndicator:GetEUIOptions(pageName)
                     header = "Sound",
                 },
                 {
-                    text = "This sound plays even when your interrupt is unavailable or the cast is not interruptible (API limitation).",
+                    text = "Due to API restrictions, this sound plays even when your interrupt is unavailable or the cast is not interruptible.",
                 },
                 {
                     type = "toggle",

@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "SelfDispelAlert"
 local SelfDispelAlert = ItruliaQoL:GetModule(moduleName)
@@ -26,7 +26,7 @@ function SelfDispelAlert:GetOptions(onChange)
             preview = ItruliaQoL:CreatePreviewOption(SelfDispelAlert),
             description = {
                 type = "description",
-                name = "Shows a reminder to press your self dispel while you carry a debuff it can remove, per type: class dispels first, Feign Death with Emergency Salve on hunters, Singe Magic on warlocks with an imp or Grimoire of Sacrifice, and the dwarf racials for whatever is left\n\n",
+                name = "Reminds you to use your self dispel while you have a debuff it can remove. Class dispels come first, then Feign Death with Emergency Salve on hunters and Singe Magic on warlocks with an imp or Grimoire of Sacrifice. The dwarf racials cover whatever debuff types are left\n\n",
                 width = "full",
                 order = 1,
             },
@@ -54,7 +54,7 @@ function SelfDispelAlert:GetOptions(onChange)
                         type = "toggle",
                         width = 0.75,
                         name = "Show text",
-                        desc = "The reminder text, next to the icon",
+                        desc = "Shows the reminder text next to the icon",
                         get = function()
                             return SelfDispelAlert.db.showText
                         end,
@@ -67,7 +67,7 @@ function SelfDispelAlert:GetOptions(onChange)
                         order = 2,
                         type = "input",
                         name = "Display text",
-                        desc = "Leave this empty to use the name of the dispel that answers each debuff",
+                        desc = "Leave empty to show the name of the dispel that removes the debuff",
                         disabled = function()
                             return not SelfDispelAlert.db.showText
                         end,
@@ -110,7 +110,7 @@ function SelfDispelAlert:GetOptions(onChange)
                         type = "toggle",
                         width = 0.75,
                         name = "Show icon",
-                        desc = "The dispel's own icon, to the left of the text",
+                        desc = "Shows the dispel's icon to the left of the text",
                         get = function()
                             return SelfDispelAlert.db.showIcon
                         end,
@@ -143,7 +143,7 @@ function SelfDispelAlert:GetOptions(onChange)
                         type = "toggle",
                         width = "full",
                         name = "Hide while on cooldown",
-                        desc = "Keeps the alert quiet while the dispel is not something you could press anyway",
+                        desc = "Hides the alert while the dispel is on cooldown",
                         get = function()
                             return SelfDispelAlert.db.hideOnCooldown
                         end,
@@ -158,7 +158,7 @@ function SelfDispelAlert:GetOptions(onChange)
                         type = "toggle",
                         width = "full",
                         name = "Disable in raids",
-                        desc = "Keeps the alert quiet inside raid instances",
+                        desc = "Hides the alert inside raid instances",
                         get = function()
                             return SelfDispelAlert.db.disableInRaid
                         end,
@@ -187,7 +187,7 @@ function SelfDispelAlert:GetOptions(onChange)
                 args = {
                     description = {
                         type = "description",
-                        name = "Which dispels the alert may ask for. Each debuff type follows the first ticked dispel the character actually has that can remove it\n\n",
+                        name = "The dispels the alert can suggest. For each debuff type, it uses the first checked dispel your character knows that can remove it\n\n",
                         width = "full",
                         order = 1,
                     },

@@ -1,5 +1,4 @@
-local addonName, ItruliaQoL = ...
-local LSM = ItruliaQoL.LSM
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "FriendlyNameplates"
 local FriendlyNameplates = ItruliaQoL:GetModule(moduleName)
@@ -12,7 +11,7 @@ function FriendlyNameplates:GetOptions(onChange)
         args = {
             description = {
                 type = "description",
-                name =  "Improves the display of the friendly nameplates in instances\n\n",
+                name =  "Improves how friendly nameplates look in instances.\n\n",
                 width = "full",
                 order = 1,
             },
@@ -21,7 +20,7 @@ function FriendlyNameplates:GetOptions(onChange)
                 type = "toggle",
                 width = "full",
                 name = "Enable",
-                get = function() 
+                get = function()
                     return FriendlyNameplates.db.enabled
                 end,
                 set = function(_, value)
@@ -34,7 +33,7 @@ function FriendlyNameplates:GetOptions(onChange)
                 name = "",
                 order = 3,
                 inline = true,
-                args = ItruliaQoL:createFontOptions(function() return FriendlyNameplates.db.font end, function() 
+                args = ItruliaQoL:createFontOptions(function() return FriendlyNameplates.db.font end, function()
                     onChange()
                 end, {
                     justifyH = ItruliaQoL.MergeDeep_Delete_Key,

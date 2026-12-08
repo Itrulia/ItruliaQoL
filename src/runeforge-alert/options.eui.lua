@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "RuneforgeAlert"
 local RuneforgeAlert = ItruliaQoL:GetModule(moduleName)
@@ -19,7 +19,7 @@ function RuneforgeAlert:GetEUIOptions(pageName)
             return {
                 type = "multiselect",
                 label = control.label,
-                tooltip = "The runeforges you accept on this weapon. Checking none leaves the weapon unchecked",
+                tooltip = "The runeforges you accept on this weapon. With none checked, the weapon is ignored",
                 items = RuneforgeAlert:GetRuneItems(),
                 maxVisible = 8,
                 get = function(enchantId)

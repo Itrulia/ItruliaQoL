@@ -1,5 +1,4 @@
-﻿local addonName, ItruliaQoL = ...
-local LSM = ItruliaQoL.LSM
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "StanceAlert"
 local StanceAlert = ItruliaQoL:GetModule(moduleName)
@@ -13,7 +12,7 @@ function StanceAlert:GetOptions(onChange)
             preview = ItruliaQoL:CreatePreviewOption(StanceAlert),
             description = {
                 type = "description",
-                name = "Shows an indicator text while you are in the wrong druid form (combat only) or warrior stance\n\n",
+                name = "Shows a text while you are in the wrong warrior stance, or in the wrong druid form during combat.\n\n",
                 width = "full",
                 order = 1,
             },

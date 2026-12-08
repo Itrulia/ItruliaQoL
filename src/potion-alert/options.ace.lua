@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 local LSM = ItruliaQoL.LSM
 
 local moduleName = "PotionAlert"
@@ -13,7 +13,7 @@ function PotionAlert:GetOptions(onChange)
             preview = ItruliaQoL:CreatePreviewOption(PotionAlert),
             description = {
                 type = "description",
-                name =  "Displays a text and plays a sound when your combat potion is off CD\n\n",
+                name =  "Shows a text and plays a sound when your combat potion is off cooldown\n\n",
                 width = "full",
                 order = 1,
             },
@@ -40,7 +40,7 @@ function PotionAlert:GetOptions(onChange)
                         order = 2,
                         type = "toggle",
                         width = 0.7,
-                        name = "Enable in m0/m+",
+                        name = "Enable in M0/M+",
                         get = function(info)
                             return PotionAlert.db.enabledInDungeons
                         end,
@@ -109,7 +109,7 @@ function PotionAlert:GetOptions(onChange)
                 name = "",
                 order = 5,
                 inline = true,
-                args = ItruliaQoL:createFontOptions(function() return PotionAlert.db.font end, function() 
+                args = ItruliaQoL:createFontOptions(function() return PotionAlert.db.font end, function()
                     onChange()
                 end)
             },
@@ -129,7 +129,7 @@ function PotionAlert:GetOptions(onChange)
                         order = 1,
                         type = "toggle",
                         name = "Play sound",
-                        get = function() 
+                        get = function()
                             return PotionAlert.db.playSound
                         end,
                         set = function(_, value)
@@ -164,7 +164,7 @@ function PotionAlert:GetOptions(onChange)
                         order = 1,
                         type = "toggle",
                         name = "Play TTS",
-                        get = function() 
+                        get = function()
                             return PotionAlert.db.playTTS
                         end,
                         set = function(_, value)

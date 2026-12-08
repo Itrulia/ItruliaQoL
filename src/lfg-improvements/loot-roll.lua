@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "LFGImprovements"
 local LFGImprovements = ItruliaQoL:GetModule(moduleName)
@@ -114,7 +114,7 @@ ItruliaQoL:RegisterChatLink(lootRollLinkHandler, function(payload)
     if payload == "session" then
         disabledUntilReload = true
 
-        ItruliaQoL:Print("Loot will no longer be rolled for automatically until reload.")
+        ItruliaQoL:Print("Loot won't be rolled automatically until reload.")
 
         return
     end

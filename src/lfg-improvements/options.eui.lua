@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "LFGImprovements"
 local LFGImprovements = ItruliaQoL:GetModule(moduleName)
@@ -25,7 +25,7 @@ function LFGImprovements:GetEUIOptions()
                     },
                     {
                         type = "toggle",
-                        label = "Remind you in the chat what mythic+ key you joined",
+                        label = "Remind you in chat which Mythic+ key you joined",
                         get = function()
                             return LFGImprovements.db.groupJoinedReminder.enabled
                         end,
@@ -71,7 +71,7 @@ function LFGImprovements:GetEUIOptions()
                     {
                         type = "toggle",
                         label = "Auto transmog/greed",
-                        tooltip = "Stays out of the way while RCLootCouncil is handling the loot for the group.",
+                        tooltip = "Rolls transmog or greed on items you can't need. Does nothing while RCLootCouncil handles the group's loot.",
                         get = function()
                             return LFGImprovements.db.autoLootRoll.enabled
                         end,

@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 local LSM = ItruliaQoL.LSM
 
 local moduleName = "MovementAlert"
@@ -105,7 +105,7 @@ function MovementAlert:GetOptions(onChange)
         args = {
             description = {
                 type = "description",
-                name =  "Displays a text when your most important movement ability is on cooldown or time spiral is active\n\n",
+                name =  "Shows a timer while your main movement ability is on cooldown, and a text while Time Spiral is active\n\n",
                 width = "full",
                 order = 1,
             },
@@ -190,7 +190,7 @@ function MovementAlert:GetOptions(onChange)
                 args = {
                     description = {
                         type = "description",
-                        name = "The alert shows the first ability a spec has that is checked here, so the order of a spec's abilities is its priority\n\n",
+                        name = "The alert tracks the first checked ability the spec has, so the list order sets the priority\n\n",
                         width = "full",
                         order = 1,
                     },
@@ -225,7 +225,7 @@ function MovementAlert:GetOptions(onChange)
                     timeSpiralText = {
                         order = 2,
                         type = "input",
-                        name = "Time spiral text",
+                        name = "Time Spiral text",
                         get = function()
                             return MovementAlert.db.timeSpiralText
                         end,
@@ -240,7 +240,7 @@ function MovementAlert:GetOptions(onChange)
                     timeSpiralColor = {
                         order = 3,
                         type = "color",
-                        name = "Time spiral color",
+                        name = "Time Spiral color",
                         hasAlpha = true,
                         get = function()
                             local color = MovementAlert.db.timeSpiralColor
@@ -268,7 +268,7 @@ function MovementAlert:GetOptions(onChange)
                             timeSpiralPlaySound = {
                                 order = 1,
                                 type = "toggle",
-                                name = "Play sound when time spiral becomes active",
+                                name = "Play sound when Time Spiral procs",
                                 get = function()
                                     return MovementAlert.db.timeSpiralPlaySound
                                 end,
@@ -308,7 +308,7 @@ function MovementAlert:GetOptions(onChange)
                             timeSpiralPlayTTS = {
                                 order = 1,
                                 type = "toggle",
-                                name = "Play TTS when time spiral becomes active",
+                                name = "Play TTS when Time Spiral procs",
                                 get = function()
                                     return MovementAlert.db.timeSpiralPlayTTS
                                 end,
@@ -375,7 +375,7 @@ function MovementAlert:GetOptions(onChange)
                 args = {
                     description = {
                         type = "description",
-                        name = "The abilities whose proc counts as time spiral. Every class is listed, so a spec can be set up from any character\n\n",
+                        name = "Abilities whose proc counts as Time Spiral. Every class is listed, so you can set up any spec from any character\n\n",
                         width = "full",
                         order = 1,
                     },

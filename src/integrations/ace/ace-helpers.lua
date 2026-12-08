@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 local LSM = ItruliaQoL.LSM
 
 ItruliaQoL.MergeDeep_Delete_Key = {}
@@ -254,7 +254,7 @@ function ItruliaQoL:createFontOptions(getFont, onChange, additionalOptions)
             order = 80,
             type = "select",
             width = 0.75,
-            name = "Frame strata",
+            name = "Frame Strata",
             values = ItruliaQoL.FrameStrataSettings,
             get = function()
                 return getFont().frameStrata or ItruliaQoL.FrameStrataSettings.BACKGROUND
@@ -271,7 +271,7 @@ function ItruliaQoL:createFontOptions(getFont, onChange, additionalOptions)
             order = 90,
             type = "range",
             width = 0.75,
-            name = "Frame level",
+            name = "Frame Level",
             min = 1,
             max = 10,
             step = 1,

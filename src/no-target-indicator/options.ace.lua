@@ -1,5 +1,4 @@
-local addonName, ItruliaQoL = ...
-local LSM = ItruliaQoL.LSM
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "NoTargetIndicator"
 local NoTargetIndicator = ItruliaQoL:GetModule(moduleName)
@@ -13,7 +12,7 @@ function NoTargetIndicator:GetOptions(onChange)
             preview = ItruliaQoL:CreatePreviewOption(NoTargetIndicator),
             description = {
                 type = "description",
-                name = "Shows an indicator text when player doesn't have a target when in combat \n\n",
+                name = "Shows a text when you have no target during combat.\n\n",
                 width = "full",
                 order = 1,
             },
@@ -34,7 +33,7 @@ function NoTargetIndicator:GetOptions(onChange)
                 order = 3,
                 type = "toggle",
                 width = "full",
-                name = "Include friendly target as valid target",
+                name = "Count friendly targets",
                 get = function()
                     return NoTargetIndicator.db.friendlyisValidTarget
                 end,
@@ -87,7 +86,7 @@ function NoTargetIndicator:GetOptions(onChange)
                 name = "",
                 order = 5,
                 inline = true,
-                args = ItruliaQoL:createFontOptions(function() return NoTargetIndicator.db.font end, function() 
+                args = ItruliaQoL:createFontOptions(function() return NoTargetIndicator.db.font end, function()
                     onChange()
                 end)
             },

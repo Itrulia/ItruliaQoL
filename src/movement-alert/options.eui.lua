@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "MovementAlert"
 local MovementAlert = ItruliaQoL:GetModule(moduleName)
@@ -24,10 +24,10 @@ function MovementAlert:GetEUIOptions(pageName)
             rows[#rows + 1] = {
                 type = "multiselect",
                 label = class.colorString .. class.className .. "|r",
-                tooltip = "A proc of one of these is what the alert reports as time spiral",
+                tooltip = "The alert treats a proc of any of these as Time Spiral",
                 items = MovementAlert:GetTimeSpiralSpellItems(class),
                 disabled = spiralOff,
-                disabledTooltip = "Time spiral",
+                disabledTooltip = "Time Spiral",
                 get = function(spellId)
                     return MovementAlert:IsTimeSpiralSpellTracked(spellId)
                 end,
@@ -54,7 +54,7 @@ function MovementAlert:GetEUIOptions(pageName)
                 rows[#rows + 1] = {
                     type = "multiselect",
                     label = spec.specName,
-                    tooltip = "The alert shows the first of these abilities this spec has, so their order is the priority",
+                    tooltip = "The alert tracks the first of these abilities the spec has, so the list order sets the priority",
                     items = MovementAlert:GetTrackedSpellItems(spec.specId),
                     get = function(spellId)
                         return MovementAlert:IsSpellTracked(spec.specId, spellId)
@@ -100,7 +100,7 @@ function MovementAlert:GetEUIOptions(pageName)
                             label = "Display",
                             hasAlpha = true,
                             disabled = spiralOff,
-                            disabledTooltip = "Time spiral",
+                            disabledTooltip = "Time Spiral",
                             get = function()
                                 local color = MovementAlert.db.timeSpiralColor
                                 return color.r, color.g, color.b, color.a
@@ -122,7 +122,7 @@ function MovementAlert:GetEUIOptions(pageName)
                                         label = "Text",
                                         width = 120,
                                         disabled = spiralOff,
-                                        disabledTooltip = "Time spiral",
+                                        disabledTooltip = "Time Spiral",
                                         get = function()
                                             return MovementAlert.db.timeSpiralText or ""
                                         end,
@@ -141,10 +141,10 @@ function MovementAlert:GetEUIOptions(pageName)
                 },
                 {
                     type = "toggle",
-                    label = "Play sound when time spiral becomes active",
+                    label = "Play sound when Time Spiral procs",
                     refresh = true,
                     disabled = spiralOff,
-                    disabledTooltip = "Time spiral",
+                    disabledTooltip = "Time Spiral",
                     get = function()
                         return MovementAlert.db.timeSpiralPlaySound
                     end,
@@ -170,12 +170,12 @@ function MovementAlert:GetEUIOptions(pageName)
                 },
                 {
                     type = "toggle",
-                    label = "Play TTS when time spiral becomes active",
+                    label = "Play TTS when Time Spiral procs",
                     refresh = true,
                     disabled = function()
                         return spiralOff() or MovementAlert.db.timeSpiralPlaySound
                     end,
-                    disabledTooltip = "Time spiral",
+                    disabledTooltip = "Time Spiral",
                     get = function()
                         return MovementAlert.db.timeSpiralPlayTTS
                     end,

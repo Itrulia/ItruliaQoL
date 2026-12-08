@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local addonName, ItruliaQoL = ... ---@type string, ItruliaQoL
 local moduleName = "DeathAlert"
 
 local LSM = ItruliaQoL.LSM
@@ -77,9 +77,9 @@ local function OnEvent(self, event, deadGUID, ...)
             end
 
             -- Only do role based configuration inside a raid
-            if ItruliaQoL:InRaid() then
-                local role = UnitGroupRolesAssigned(unitId)
+            local role = ItruliaQoL:InRaid() and UnitGroupRolesAssigned(unitId)
 
+            if role and canaccessvalue(role) then
                 if role == "NONE" then
                     role = "DAMAGER"
                 end
@@ -92,7 +92,7 @@ local function OnEvent(self, event, deadGUID, ...)
             end
 
             if showText then
-                local name = UnitName(unitId)
+                local unitName = UnitName(unitId)
                 local _, class = UnitClass(unitId)
                 local classColor = C_ClassColor.GetClassColor(class)
 
@@ -102,7 +102,7 @@ local function OnEvent(self, event, deadGUID, ...)
                     DeathAlert.db.color.b,
                     DeathAlert.db.color.a
                 ):WrapTextInColorCode(DeathAlert.db.displayText)
-                local nameText = classColor:WrapTextInColorCode(name)
+                local nameText = classColor:WrapTextInColorCode(unitName)
 
                 self.text:SetText(nameText .. " " .. displayText)
                 self.text:SetAlpha(1)

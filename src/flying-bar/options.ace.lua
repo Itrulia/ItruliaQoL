@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 local LSM = ItruliaQoL.LSM
 
 local moduleName = "FlyingBar"
@@ -10,7 +10,7 @@ local createStatusbarOptions = function (statusBar, onChange, additionalOptions)
             order = 10,
             name = "Color",
             type = "color",
-            hasAlpha = true, 
+            hasAlpha = true,
             width = 0.4,
             get = function()
                 local color = FlyingBar.db[statusBar].color
@@ -30,7 +30,7 @@ local createStatusbarOptions = function (statusBar, onChange, additionalOptions)
             order = 20,
             type = "select",
             width = 0.75,
-            dialogControl = "LSM30_Statusbar", 
+            dialogControl = "LSM30_Statusbar",
             name = "Statusbar texture",
             values = LSM:HashTable("statusbar"),
             get = function()
@@ -69,7 +69,7 @@ function FlyingBar:GetOptions(onChange)
             preview = ItruliaQoL:CreatePreviewOption(FlyingBar),
             description = {
                 type = "description",
-                name = "Dragonflying bar \n\n",
+                name = "Shows your vigor, Second Wind and speed while skyriding\n\n",
                 width = "full",
                 order = 1,
             },

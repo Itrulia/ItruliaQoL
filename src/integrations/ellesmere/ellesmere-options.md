@@ -7,9 +7,9 @@ options table. Each module therefore ships a hand-authored settings list in
 `options.eui.lua`, which `ellesmere.lua` renders with EllesmereUI's native
 widgets.
 
-- **`options.ace.lua`** — the AceConfig table. Used by ElvUI and the standalone
+- **`options.ace.lua`**: the AceConfig table. Used by ElvUI and the standalone
   Blizzard-options / `/itrulia` window.
-- **`options.eui.lua`** — the manual list. Used only when EllesmereUI is present.
+- **`options.eui.lua`**: the manual list. Used only when EllesmereUI is present.
 
 Both edit the **same** `module.db`, so the two stay in sync automatically.
 
@@ -51,8 +51,8 @@ Register the file in the module's `init.xml`, right after the ace options:
 
 `GetEUIOptions()` returns `{ name = <string>, rows = { <row>, ... } }`. It is
 called every time the page is (re)built, so read/write `module.db` **live**
-inside the callbacks — never capture `local db = self.db` (that snapshot goes
-stale on a profile switch).
+inside the callbacks. Never capture `local db = self.db`, because that snapshot goes
+stale on a profile switch.
 
 That includes builds nobody sees. The first time the player focuses EllesmereUI's
 search box, EllesmereUI runs every page that has not been opened yet once, in a
@@ -67,7 +67,7 @@ it is opened instead, so a builder that only works against real widgets costs se
 results rather than a broken panel.
 
 It also receives one optional argument, the selected page name. That only matters
-for modules that declare tabs — see **Tabs** below.
+for modules that declare tabs, see **Tabs** below.
 
 ---
 
@@ -98,8 +98,8 @@ Each entry in `rows` is one of the following tables.
 Each half gets half the row width, and EllesmereUI **truncates** labels rather than
 wrapping them, so keep paired labels short and put the detail in `tooltip`.
 
-Pair a control with `{ type = "empty" }` to give it half a row without a partner —
-an odd control at the end of a paired block, say. Without it a lone control gets
+Pair a control with `{ type = "empty" }` to give it half a row without a partner,
+such as an odd control at the end of a paired block. Without it a lone control gets
 the full row width, so its control sits at the far right and breaks the column the
 rows above it line up on.
 
@@ -125,7 +125,7 @@ Field reference:
 |------------|---------|
 | `label`    | control label (left side of the row) |
 | `tooltip`  | hover tooltip string |
-| `disabled` | `function() return <bool> end` — greys out and locks the control |
+| `disabled` | `function() return <bool> end`. Greys out and locks the control |
 | `disabledTooltip` | why it is greyed out: a requirement noun EllesmereUI wraps into "This option requires X to be enabled", or a full sentence with `rawTooltip = true` |
 | `rawTooltip` | `true` to show `disabledTooltip` verbatim instead of wrapping it |
 | `min/max/step` | slider range |
@@ -134,17 +134,17 @@ Field reference:
 | `items`    | checkbox-dropdown entries: `{ key =, label =, icon =? }`, or `{ isHeader = true, label = }` |
 | `hasAlpha` | colour picker includes an opacity slider |
 | `width`    | input box width in px (default 180) |
-| `get`      | reader — see below |
-| `set`/`func` | writer / button action — see below |
-| `refresh`  | `true` to re-read the page's values after this edit — see below |
-| `rebuild`  | `true` to rebuild the page after this edit, for edits that add or remove rows — see below |
-| `cog`      | `{ title =, rows = { <row>, ... } }` — secondary settings behind a cogwheel — see below |
+| `get`      | reader, see below |
+| `set`/`func` | writer / button action, see below |
+| `refresh`  | `true` to re-read the page's values after this edit, see below |
+| `rebuild`  | `true` to rebuild the page after this edit, for edits that add or remove rows, see below |
+| `cog`      | `{ title =, rows = { <row>, ... } }`: secondary settings behind a cogwheel, see below |
 
-### `cog` — secondary settings behind a cogwheel
+### `cog`: secondary settings behind a cogwheel
 
 Any control row can carry a `cog`, which puts a small cogwheel left of its control
-that opens a popup with further settings — how EllesmereUI keeps detail settings
-(offsets, a font's size) off the page instead of spending a row on each:
+that opens a popup with further settings. EllesmereUI uses this to keep detail
+settings (offsets, a font's size) off the page instead of spending a row on each:
 
 ```lua
 { type = "select", label = "Font", values = ..., order = ..., get = ..., set = ...,
@@ -159,18 +159,18 @@ that opens a popup with further settings — how EllesmereUI keeps detail settin
 ```
 
 Cog rows are the same specs as page rows (`toggle`, `slider`, `select`, `color`,
-`input`, `execute`) with the same `get`/`set` closures — only `icons` has no cog
+`input`, `execute`) with the same `get`/`set` closures. Only `icons` has no cog
 equivalent. On a `pair`, each half can carry its own `cog`. Use it for settings
 that are secondary to the row's own control; anything a user reaches for often
 belongs on the page.
 
 `icon` swaps the cogwheel for another texture, following what EllesmereUI's own
-pages put on each kind of setting — a plain cog is only the default, not the rule:
+pages put on each kind of setting. The plain cog is only the fallback:
 
 | cog contents | `icon` |
 |--------------|--------|
 | a direction, or an X/Y offset | `ItruliaQoL.EUI.DIRECTIONS_ICON` (HealerManaIndicator's Growth) |
-| a size or extent — padding, a text size | `ItruliaQoL.EUI.RESIZE_ICON` (RaidFrameManager's Padding) |
+| a size or extent, like padding or a text size | `ItruliaQoL.EUI.RESIZE_ICON` (RaidFrameManager's Padding) |
 | anything else | omit it |
 
 Guard the lookup with `ItruliaQoL.EUI and ...`, since the list is built whether or
@@ -184,9 +184,8 @@ cog = {
 },
 ```
 
-A cog can also be gated as a whole, for settings that mean nothing while the row
-they hang off is switched off — there is no point opening a popup whose every row
-would be greyed out. Give it `disabled` (a function) and `disabledTooltip` (a full
+A cog can also be disabled as a whole, for settings that mean nothing while the row
+they hang off is switched off, since a popup whose every row is greyed out is no use. Give it `disabled` (a function) and `disabledTooltip` (a full
 sentence, shown verbatim), and the cogwheel dims, stops opening, and explains
 itself on hover:
 
@@ -238,7 +237,7 @@ in the global search index.
 
 A grid of clickable spell-icon buttons (a 1px-bordered icon with a label
 underneath, an accent hover border, and a hover tooltip), matching EllesmereUI's
-own macro page. Use it when a plain list of `execute` buttons would be too heavy —
+own macro page. Use it when a plain list of `execute` buttons would be too heavy,
 e.g. a set of one-click actions that read better as icons.
 
 ```lua
@@ -258,6 +257,28 @@ The grid lays icons left-to-right, wrapping to fit the panel width and centering
 the last row. `icon` must already be a texture (resolve spell ids to textures via
 `C_Spell.GetSpellTexture` before building the row). `desaturated` is re-evaluated
 after each click, so state (e.g. "macro already exists") updates immediately.
+
+Three optional fields turn the grid into an item list with an add slot, the way
+`BagCleaner` shows a category's items:
+
+| field | meaning |
+|-------|---------|
+| `itemId` | the hover tooltip becomes the item's own tooltip, with `tooltip` added below it |
+| `glyph` | draws this text (e.g. `"+"`) on a dark square instead of `icon` |
+| `onReceiveDrag` | run when something is dropped on the icon, read it with `GetCursorInfo()` |
+
+```lua
+{ type = "icons", items = {
+    { icon = C_Item.GetItemIconByID(4306), label = "Silk Cloth", itemId = 4306,
+      tooltip = "Click to remove", onClick = function() ... end },
+    { glyph = "+", label = "Add", tooltip = "Drop an item here",
+      onClick = addFromCursor, onReceiveDrag = addFromCursor },
+} }
+```
+
+A drop never fires `onClick`, but clicking while holding an item does, so an add
+slot wants the same function on both. Neither path rebuilds the page on its own:
+an edit that adds or removes icons calls `EllesmereUI:RefreshPage(true)` itself.
 
 ### `get` / `set` signatures
 
@@ -295,7 +316,7 @@ Mirror what the AceConfig `set` did in `options.ace.lua`:
       CombatTimer:RefreshConfig()
   end,
   ```
-- **Appearance settings** (colour, text, size, font — anything the ace `set`
+- **Appearance settings** (colour, text, size, font, anything the ace `set`
   applied via its `onChange`) → `apply()`:
   ```lua
   local function apply() ItruliaQoL:ApplyModuleStyles(moduleName) end
@@ -318,7 +339,7 @@ local function apply() FriendlyNameplates:RefreshConfig() end
 
 ---
 
-## `refresh` — live-updating dependent controls
+## `refresh`: live-updating dependent controls
 
 The AceConfig dialog re-renders after every change; EllesmereUI does not. When a
 control **gates another** (its value drives another row's `disabled`), set
@@ -336,18 +357,18 @@ ItruliaQoL:EUISoundRow({
 ```
 
 `refresh` is honoured on `toggle`, `select`, `input`, and `execute`. Don't put it
-on `slider`/`color` — those write continuously and rebuilding mid-drag breaks the
+on `slider`/`color`. Those write continuously, and rebuilding mid-drag breaks the
 interaction.
 
 It works the same on a row inside a `cog` popup, so a setting behind a cogwheel
 can gate rows on the page it sits on.
 
-### `rebuild` — when the row *set* changes
+### `rebuild`: when the row *set* changes
 
 `refresh` re-reads the values of the widgets already on the page; it cannot make a
-row appear or disappear. An edit that changes **which rows exist** — a user-editable
-list, where adding an entry means adding its own Remove row (RaidFrameManager's pull
-timers) — needs `rebuild = true` instead, which tears the page down and calls
+row appear or disappear. An edit that changes **which rows exist**, like a user-editable
+list where adding an entry means adding its own Remove row (RaidFrameManager's pull
+timers), needs `rebuild = true` instead, which tears the page down and calls
 `GetEUIOptions` again:
 
 ```lua
@@ -374,10 +395,10 @@ Prefer `refresh` where it is enough: a rebuild reallocates every widget on the p
   changes, and whenever the module is reset or copied over from another profile,
   so a row holding the old one would read and write a table nothing else points at.
   The same rule applies to `createFontOptions` in `options.ace.lua`, where it
-  matters more — those options are built once at login and never rebuilt.
+  matters more, because those options are built once at login and never rebuilt.
 
   A fourth argument, `lead`, is a list of rows to put in front of the dropdowns,
-  joining the same two-to-a-row flow instead of sitting above it — for a module
+  joining the same two-to-a-row flow instead of sitting above it. Use it for a module
   whose own text settings belong with the font ones (Death Alert leads with its
   colour, so the page is Color | Font, Outline | Frame Strata and needs no
   section header):
@@ -454,8 +475,8 @@ Prefer `refresh` where it is enough: a rebuild reallocates every widget on the p
   **The preview** below).
 
 Fonts, statusbar textures and sounds all come from LSM (the same media
-EllesmereUI registers), and every helper keys its dropdown by the LSM **name** —
-never the file path — so values stay compatible with what `db` stores and with
+EllesmereUI registers), and every helper keys its dropdown by the LSM **name**,
+never the file path, so values stay compatible with what `db` stores and with
 `LSM:Fetch`. Passing `LSM:HashTable(...)` straight into a `select` is the mistake
 to avoid: that table is name → path, so the dropdown ends up labelling every row
 with a raw file path.
@@ -481,7 +502,7 @@ theme and shown in this order:
 "ItruliaQoL Foreva" on WoW Forever. EllesmereUI only accepts plain text as a section
 label, so the plain name is what EllesmereUI registers and searches, and
 `ellesmere.lua` recolours each header with `ItruliaQoL.displayNameColored` once
-EllesmereUI has built it. The first section also gets "(Inofficial Module)" beside
+EllesmereUI has built it. The first section also gets "(Unofficial Module)" beside
 its header. The same variable names the AceConfig tree, the Blizzard options entry,
 the chat prefix and the support note on the summary page.
 
@@ -498,6 +519,9 @@ local sectionByRow = {
     DeathAlert = sectionAlerts,
 }
 ```
+
+A module that only loads on one client (RighteousFuryAlert is Forever only) is
+listed there all the same. On the other client its key is never looked up.
 
 Any other module needs nothing registered: add `options.eui.lua` and the row
 appears. Should a section still outgrow 20 rows, it is split automatically into
@@ -555,7 +579,7 @@ description = {
 ```
 
 Because of that, do **not** open `rows` with a plain `{ text = ... }` describing the
-module. `ellesmere.lua` strips a leading text-only row precisely because it would
+module. `ellesmere.lua` strips a leading text-only row because it would
 repeat the header. Put per-control explanations in `tooltip` instead.
 
 EllesmereUI cuts the header text off at 300 characters, counting colour codes and
@@ -564,27 +588,28 @@ characters of prose, two or three sentences. A longer description is not cut
 mid-word: `ellesmere.lua` ends the header after the last sentence that fits and
 shows the remaining sentences at the top of the module's first tab, one row per
 sentence because a text row is a single line that never wraps (KeystoneLister is
-the one module that needs this today). Sentences are found by a
+the one module that needs this today). A sentence ends at a
 full stop followed by whitespace, so a description without one is left for
 EllesmereUI to cut.
 
 ### The preview
 
 A module that draws something on screen gets a **live preview of its own frame**
-pinned above its settings, in EllesmereUI's content header — the non-scrolling
-strip between the tab bar and the page, which is where EllesmereUI puts its own
+pinned above its settings, in EllesmereUI's content header. That is the non-scrolling
+strip between the tab bar and the page, where EllesmereUI puts its own
 previews. It restyles as you edit, so you can see a colour or font change without
 closing the panel, and it works whether the module is switched on or off.
 
 The preview is a *second instance* built by the module's own `GenerateFrame`, so it
-styles itself through the same `UpdateStyles` as the live one — there is no
+styles itself through the same `UpdateStyles` as the live one, so there is no
 duplicated drawing code to keep in sync. It is built the first time its page is
 opened and parked (hidden, out of the panel's frame tree) once you navigate away.
 The search's pre-build pass (see **File skeleton**) never builds it, so
 `PreparePreview` needs no guard of its own.
 
-To opt in, add a `preview.lua` to the module's folder — registered in its `init.xml`
-between `defaults.lua` and the options files — defining `Module:PreparePreview(frame)`.
+To opt in, add a `preview.lua` to the module's folder that defines
+`Module:PreparePreview(frame)`, and register it in its `init.xml` between
+`defaults.lua` and the options files.
 `UpdateStyles` has already run when it is called; its job is
 to put the instance into the state its `OnEvent` reaches when the feature actually
 fires, since a freshly generated frame usually starts blank or hidden:
@@ -608,8 +633,8 @@ end
 ```
 
 A module split across tabs gets the selected page as a second argument, so each tab
-can preview the text it configures. There is still only one preview instance —
-switching tabs re-points it:
+can preview the text it configures. There is still only one preview instance,
+and switching tabs re-points it:
 
 ```lua
 -- preview.lua
@@ -628,7 +653,7 @@ function MovementAlert:PreparePreview(f, page)
 end
 ```
 
-The page names belong on the module in `preview.lua` — that is what switches on them —
+The page names belong on the module in `preview.lua`, since that is what switches on them,
 rather than inlined as strings: `EUIPages` here, the AceConfig tab groups in
 `options.ace.lua` and `PreparePreview` all have to agree, across three files.
 `EUIPages` itself stays in `options.eui.lua`, built from those two names:
@@ -638,20 +663,20 @@ rather than inlined as strings: `EUIPages` here, the AceConfig tab groups in
 MovementAlert.EUIPages = { MovementAlert.pageDisplay, MovementAlert.pageTimeSpiral }
 ```
 
-That is the whole contract. `PreparePreview` doubles as the opt-in flag: a module
-that draws nothing — a pure event listener like `FocusTargetMarker` or
-`PreventRelease` — simply omits it and gets no header, costing nothing. The same
+`PreparePreview` doubles as the opt-in flag: a module
+that draws nothing, a pure event listener like `FocusTargetMarker` or
+`PreventRelease`, omits it and gets no header. The same
 function drives the AceConfig preview, so writing it once covers every host.
 
 The AceConfig side needs its placement spelled out, having no content header to put it
 in: add `ItruliaQoL:CreatePreviewOption(Module)` as the first entry of the module's
 `args`. A tabbed module sets `childGroups = "tab"` on its group and puts one preview
-option at the top of each tab's group, naming that tab —
-`ItruliaQoL:CreatePreviewOption(MovementAlert, 0, nil, MovementAlert.pageTimeSpiral)`
-— which is what feeds `PreparePreview` its `page` there.
+option at the top of each tab's group, naming that tab, as in
+`ItruliaQoL:CreatePreviewOption(MovementAlert, 0, nil, MovementAlert.pageTimeSpiral)`.
+That is what feeds `PreparePreview` its `page` there.
 
-Two things the preview deliberately overrides after `UpdateStyles`, handled centrally
-in `src/preview.lua` so no module has to care:
+The preview overrides two things after `UpdateStyles`. Both are handled centrally
+in `src/preview.lua`, so no module has to deal with them:
 
 - **Position and strata.** `UpdateStyles` anchors the frame at its saved point with
   the configured frame strata, which are meant for its real home on `UIParent`. Left
@@ -666,8 +691,8 @@ in `src/preview.lua` so no module has to care:
 Each module row carries a power icon on its right edge, styled like the one
 EllesmereUI puts on its own addons. It toggles `db.enabled` and calls
 `RefreshConfig()`, so a module can be switched on or off without opening its page,
-and a module that is off has its name greyed out in the sidebar. Nothing to author:
-every module row gets one by default, while General and Profiles never do.
+and a module that is off has its name greyed out in the sidebar. You do not need to
+add anything: every module row gets one by default, while General and Profiles never do.
 
 A module with nothing to turn off opts out by setting `EUINoEnableSwitch` in its
 `options.eui.lua`, which leaves its row without a switch:
@@ -682,9 +707,9 @@ macro buttons, with no running feature behind it to switch off.
 ### Tabs (`EUIPages`)
 
 A module with more settings than fit comfortably on one page can declare tabs in a
-static `EUIPages` field. `ellesmere.lua` reads it at registration — a plain table
-rather than a call, so building the sidebar never means invoking every module at
-login — and passes the selected page back to `GetEUIOptions`:
+static `EUIPages` field. `ellesmere.lua` reads it at registration and passes the selected page back to
+`GetEUIOptions`. It is a plain table rather than a call, so building the sidebar
+never means invoking every module at login:
 
 ```lua
 DeathAlert.EUIPages = { "Display", "Sound Alert", "Filters" }
@@ -703,7 +728,7 @@ function DeathAlert:GetEUIOptions(pageName)
 end
 ```
 
-Always return a valid list for the no-argument case — other hosts may call without
+Always return a valid list for the no-argument case, since other hosts may call without
 one. Tabs lay out in a single non-wrapping row, so keep the names short and the
 count to roughly six or fewer.
 
@@ -714,12 +739,12 @@ module sits in (see **Where the module appears**).
 
 A module that declares no `EUIPages` still gets one tab, named for it by
 `ellesmere.lua`: **Display** for a module that draws something (it defines
-`PreparePreview` — see **The preview**), **Settings** for a pure event listener
+`PreparePreview`, see **The preview**), **Settings** for a pure event listener
 that has no display to name. Keep "Display" as the first page name when adding
 `EUIPages` to a module that had none, so its tab does not appear to rename itself.
 
 The content header sits *below* the tab bar, so each tab gets its own preview and
-`PreparePreview` is told which tab is open — see **The preview** above.
+`PreparePreview` is told which tab is open, see **The preview** above.
 
 ### Combined rows (`combinedRows`)
 
@@ -732,7 +757,7 @@ local combinedRows = {
         key = "PetIndicators",
         display = "Pet Indicators",
         members = { "PetMissingIndicator", "PetPassiveIndicator" },
-        description = "Missing/Passive pet text indicators.",
+        description = "Text indicators for a missing or passive pet.",
     },
 }
 ```
@@ -749,7 +774,7 @@ things follow from it being one row:
   plain text like any other page name (see **Tabs**).
 - Its enable switch sets **all** members at once, and reads as on when *any* member
   is on.
-- `EUIPages` on a member is ignored — a combined row already spends its tabs on its
+- `EUIPages` on a member is ignored, because a combined row already spends its tabs on its
   members.
 - The preview follows the selected tab, showing that member's own frame.
 

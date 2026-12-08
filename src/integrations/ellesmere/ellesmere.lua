@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local addonName, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 -- EllesmereUI integration.
 --
@@ -48,6 +48,7 @@ end
 -- from ApplySavedPositions at login (which applies positions for every
 -- registered element, hidden or not), so it only surfaces under EllesmereUI.
 -- `== false` rather than `not`: a module without the field must still restyle.
+---@param moduleName string
 function ItruliaQoL:ApplyModuleStyles(moduleName)
     local module = self:GetModule(moduleName, true)
 
@@ -657,8 +658,19 @@ function ItruliaQoL:RenderEUIIconGrid(parent, y, items)
 
         local tex = btn:CreateTexture(nil, "ARTWORK")
         tex:SetAllPoints()
-        tex:SetTexture(item.icon)
-        tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+
+        if item.glyph then
+            tex:SetColorTexture(0.1, 0.1, 0.1, 1)
+
+            local glyph = btn:CreateFontString(nil, "OVERLAY")
+            glyph:SetFont(fontPath, 24, "")
+            glyph:SetTextColor(1, 1, 1, 0.8)
+            glyph:SetPoint("CENTER", btn, "CENTER", 0, 1)
+            glyph:SetText(item.glyph)
+        else
+            tex:SetTexture(item.icon)
+            tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+        end
 
         local bdr = CreateFrame("frame", nil, btn)
         bdr:SetAllPoints()
@@ -692,7 +704,11 @@ function ItruliaQoL:RenderEUIIconGrid(parent, y, items)
         btn:SetScript("OnEnter", function(self2)
             hoverBdr:Show()
             GameTooltip:SetOwner(self2, "ANCHOR_RIGHT")
-            GameTooltip:SetText(item.label or "", 1, 1, 1, 1, true)
+            if item.itemId then
+                GameTooltip:SetItemByID(item.itemId)
+            else
+                GameTooltip:SetText(item.label or "", 1, 1, 1, 1, true)
+            end
             if item.tooltip then
                 GameTooltip:AddLine(item.tooltip, 1, 1, 1, true)
             end
@@ -708,6 +724,11 @@ function ItruliaQoL:RenderEUIIconGrid(parent, y, items)
             end
             refreshState()
         end)
+        if item.onReceiveDrag then
+            btn:SetScript("OnReceiveDrag", function()
+                item.onReceiveDrag()
+            end)
+        end
     end
 
     return frame, height
@@ -826,7 +847,7 @@ function ItruliaQoL:RenderEUIBetaNotice(parent, y)
     body:SetWidth(availW - padX * 2)
     body:SetJustifyH("LEFT")
     body:SetWordWrap(true)
-    body:SetText("The EllesmereUI integration is still being built. The ElvUI and standalone config panels are the complete ones for now (although uglier).")
+    body:SetText("The EllesmereUI integration is still being built. For now, the ElvUI and standalone config panels are the complete ones (although uglier).")
 
     -- Where to take a problem. Amber rather than the body's white, because this is
     -- the line that saves the EllesmereUI Discord a support request that is not
@@ -838,7 +859,7 @@ function ItruliaQoL:RenderEUIBetaNotice(parent, y)
     support:SetWidth(availW - padX * 2)
     support:SetJustifyH("LEFT")
     support:SetWordWrap(true)
-    support:SetText(ItruliaQoL.displayName .. " is an inofficial module and not part of EllesmereUI. Please do not ask about it in the EllesmereUI Discord. Message Itrulia on Discord directly instead.")
+    support:SetText(ItruliaQoL.displayName .. " is an unofficial module and not part of EllesmereUI. Please do not ask about it in the EllesmereUI Discord. Message Itrulia on Discord directly instead.")
 
     -- Straight to the complete panel, styled like EllesmereUI's own "Unlock Mode"
     -- footer link: accent text that brightens on hover. The EllesmereUI panel is
@@ -1517,6 +1538,7 @@ local sectionByRow = {
     DeathAlert = sectionAlerts,
     MovementAlert = sectionAlerts,
     PotionAlert = sectionAlerts,
+    RighteousFuryAlert = sectionAlerts,
     RuneforgeAlert = sectionAlerts,
     SelfDispelAlert = sectionAlerts,
     StanceAlert = sectionAlerts,
@@ -1547,7 +1569,7 @@ local combinedRows = {
         key = "PetIndicators",
         display = "Pet Indicators",
         members = { "PetMissingIndicator", "PetPassiveIndicator" },
-        description = "Missing/Passive pet text indicators.",
+        description = "Text indicators for a missing or passive pet.",
     },
 }
 
@@ -2036,7 +2058,7 @@ local function decorateEUIHeader(section)
     local note = header:CreateFontString(nil, "OVERLAY")
     note:SetFont((EUI.GetFontPath and EUI.GetFontPath()) or STANDARD_TEXT_FONT, 11, "")
     note:SetTextColor(1, 1, 1, 0.35)
-    note:SetText("(Inofficial Module)")
+    note:SetText("(Unofficial Module)")
     PixelUtil.SetPoint(note, "LEFT", header._label, "RIGHT", 6, -1)
 end
 

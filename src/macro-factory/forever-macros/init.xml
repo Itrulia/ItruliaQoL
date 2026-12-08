@@ -1,4 +1,7 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Script file="general.lua"/>
+	<Script file="druid.lua"/>
+	<Script file="paladin.lua"/>
 	<Script file="priest.lua"/>
+	<Script file="shaman.lua"/>
 </Ui>

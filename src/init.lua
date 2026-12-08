@@ -1,4 +1,8 @@
-local addonName, namespace = ...
+local addonName = ...
+---@class ItruliaQoL : AceAddon, AceConsole-3.0
+---@field _euiCopyFrom string?
+---@field _euiDeleteSel string?
+local namespace = select(2, ...)
 
 ItruliaQoL = LibStub("AceAddon-3.0"):NewAddon(namespace, addonName, "AceConsole-3.0")
 ItruliaQoL.C = LibStub("AceConfig-3.0")
@@ -80,12 +84,14 @@ function ItruliaQoL:WatchSharedMedia()
         end)
     end
 
+    ---@diagnostic disable-next-line: undefined-field
     self.LSM.RegisterCallback(self, "LibSharedMedia_Registered", function(_, mediatype)
         if mediaTypesToRerender[mediatype] then
             batchRerender()
         end
     end)
 
+    ---@diagnostic disable-next-line: undefined-field
     self.LSM.RegisterCallback(self, "LibSharedMedia_SetGlobal", function(_, mediatype)
         if mediaTypesToRerender[mediatype] then
             batchRerender()
@@ -147,7 +153,7 @@ function ItruliaQoL:RegisterOptions()
             importOverwrite = {
                 type = "input",
                 name = "Import (Overwrite Current Profile)",
-                desc = "Replaces all settings in the current profile",
+                desc = "Replaces all settings in the current profile.",
                 multiline = true,
                 width = "full",
                 set = function(_, value)
@@ -162,7 +168,7 @@ function ItruliaQoL:RegisterOptions()
             importNew = {
                 type = "input",
                 name = "Import as New Profile",
-                desc = "Creates a new profile from this string",
+                desc = "Creates a new profile from this string.",
                 multiline = true,
                 width = "full",
                 set = function(_, value)
@@ -184,7 +190,7 @@ function ItruliaQoL:RegisterOptions()
     if (ItruliaQoL.E) then
         ItruliaQoL.E.Options.args[addonName] = parentOptions;
         ItruliaQoL.E.Options.args[addonName].order = 50;
-        ItruliaQoL.E.Options.args[addonName].args.description.name = "You can move things around using the ElvUI movers. Test mode will automatically be turned on\n\n";
+        ItruliaQoL.E.Options.args[addonName].args.description.name = "You can move things around with the ElvUI movers. Test mode turns on automatically.\n\n";
 
         tinsert(ItruliaQoL.E.ConfigModeLayouts, "Itrulia")
         ItruliaQoL.E.ConfigModeLocalizedStrings["Itrulia"] = "Itrulia"

@@ -1,5 +1,3 @@
-local addonName, ItruliaQoL = ...
-
 -- AceGUI's multiselect dropdown appends a Close entry to its own list, which reads
 -- as one more thing to tick in a list of spells. This is that dropdown without it:
 -- AceConfigDialog picks it up through `dialogControl = "ItruliaMultiselect"`, and
@@ -43,6 +41,7 @@ end
 -- keeps every behaviour of the widget it replaces. The registry is called directly
 -- because AceGUI:Create would also run OnAcquire, which the caller does.
 local function Constructor()
+    ---@diagnostic disable-next-line: undefined-field
     local widget = AceGUI.WidgetRegistry["Dropdown"]()
     widget.type = widgetType
 

@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local addonName, ItruliaQoL = ... ---@type string, ItruliaQoL
 local moduleName = "DungeonTeleports"
 
 local DungeonTeleports = ItruliaQoL:NewModule(moduleName)
@@ -40,7 +40,7 @@ function DungeonTeleports:OnEnable()
 
                 clickButton:SetAllPoints(childFrame)
                 clickButton:SetAttribute("type", "spell")
-                clickButton:SetAttribute("spell", teleportMap[childFrame.mapID]) 
+                clickButton:SetAttribute("spell", teleportMap[childFrame.mapID])
                 clickButton:RegisterForClicks("AnyDown")
                 clickButton:HookScript("OnEnter", function()
                     onEnterFunc(childFrame)
@@ -68,8 +68,8 @@ function DungeonTeleports:OnEnable()
         end
     end
 
-    frame:SetScript("OnEvent", function(_, event, addonName)
-        if event == "ADDON_LOADED" and addonName == "Blizzard_ChallengesUI" then
+    frame:SetScript("OnEvent", function(_, event, loadedAddonName)
+        if event == "ADDON_LOADED" and loadedAddonName == "Blizzard_ChallengesUI" then
             if not ChallengesFrame then
                 return;
             end

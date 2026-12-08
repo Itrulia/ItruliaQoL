@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "FocusTargetMarker"
 local FocusTargetMarker = ItruliaQoL:GetModule(moduleName)
@@ -30,7 +30,7 @@ function FocusTargetMarker:GetEUIOptions()
         name = "Focus Marker",
         rows = {
             {
-                text = "Creates a macro called FocusTargetMarker which automatically marks your mouseover or target with the configured raid marker",
+                text = "Creates a macro called FocusTargetMarker that marks your mouseover or target with the chosen raid marker.",
             },
             {
                 pair = {

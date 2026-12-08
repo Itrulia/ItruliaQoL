@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "MovementAlert"
 local MovementAlert = ItruliaQoL:GetModule(moduleName)

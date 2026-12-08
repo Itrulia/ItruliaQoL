@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "SelfDispelAlert"
 local SelfDispelAlert = ItruliaQoL:GetModule(moduleName)
@@ -29,7 +29,7 @@ function SelfDispelAlert:GetEUIOptions()
                 {
                     type = "toggle",
                     label = "Show text",
-                    tooltip = "The reminder text, next to the icon",
+                    tooltip = "Shows the reminder text next to the icon",
                     refresh = true,
                     get = function()
                         return SelfDispelAlert.db.showText
@@ -42,7 +42,7 @@ function SelfDispelAlert:GetEUIOptions()
                 {
                     type = "input",
                     label = "Text",
-                    tooltip = "Leave this empty to use the name of the dispel that answers each debuff",
+                    tooltip = "Leave empty to show the name of the dispel that removes the debuff",
                     width = 120,
                     disabled = function()
                         return not SelfDispelAlert.db.showText
@@ -62,7 +62,7 @@ function SelfDispelAlert:GetEUIOptions()
     local iconRow = {
         type = "toggle",
         label = "Show icon",
-        tooltip = "The dispel's own icon, to the left of the text",
+        tooltip = "Shows the dispel's icon to the left of the text",
         refresh = true,
         get = function()
             return SelfDispelAlert.db.showIcon
@@ -77,7 +77,7 @@ function SelfDispelAlert:GetEUIOptions()
             disabled = function()
                 return not SelfDispelAlert.db.showIcon
             end,
-            disabledTooltip = "Show icon has to be on before its size means anything.",
+            disabledTooltip = "Turn on Show icon to change its size.",
             rows = {
                 {
                     type = "slider",
@@ -100,7 +100,7 @@ function SelfDispelAlert:GetEUIOptions()
     local cooldownRow = {
         type = "toggle",
         label = "Hide while on cooldown",
-        tooltip = "Keeps the alert quiet while the dispel is not something you could press anyway",
+        tooltip = "Hides the alert while the dispel is on cooldown",
         get = function()
             return SelfDispelAlert.db.hideOnCooldown
         end,
@@ -114,7 +114,7 @@ function SelfDispelAlert:GetEUIOptions()
     local raidRow = {
         type = "toggle",
         label = "Disable in raids",
-        tooltip = "Keeps the alert quiet inside raid instances",
+        tooltip = "Hides the alert inside raid instances",
         get = function()
             return SelfDispelAlert.db.disableInRaid
         end,
@@ -128,7 +128,7 @@ function SelfDispelAlert:GetEUIOptions()
     local sourcesRow = {
         type = "multiselect",
         label = "Dispels",
-        tooltip = "Which dispels the alert may ask for. Each debuff type follows the first ticked dispel the character actually has that can remove it",
+        tooltip = "The dispels the alert can suggest. For each debuff type, it uses the first checked dispel your character knows that can remove it",
         items = SelfDispelAlert:GetSourceItems(),
         get = function(key)
             return SelfDispelAlert:IsSourceEnabled(key)

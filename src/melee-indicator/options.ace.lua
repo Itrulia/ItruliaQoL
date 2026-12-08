@@ -1,5 +1,4 @@
-local addonName, ItruliaQoL = ...
-local LSM = ItruliaQoL.LSM
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "MeleeIndicator"
 local MeleeIndicator = ItruliaQoL:GetModule(moduleName)
@@ -13,7 +12,7 @@ function MeleeIndicator:GetOptions(onChange)
             preview = ItruliaQoL:CreatePreviewOption(MeleeIndicator),
             description = {
                 type = "description",
-                name =  "Creates an indicator that shows up when you not in melee range as a melee spec\n\n",
+                name =  "Shows an indicator when you play a melee spec and are out of melee range.\n\n",
                 width = "full",
                 order = 1,
             },
@@ -22,7 +21,7 @@ function MeleeIndicator:GetOptions(onChange)
                 type = "toggle",
                 width = "full",
                 name = "Enable",
-                get = function(info) 
+                get = function(info)
                     return MeleeIndicator.db.enabled
                 end,
                 set = function(info, value)
@@ -53,7 +52,7 @@ function MeleeIndicator:GetOptions(onChange)
                         type = "color",
                         name = "Color",
                         width = 0.4,
-                        hasAlpha = true, 
+                        hasAlpha = true,
                         get = function()
                             local color = MeleeIndicator.db.color
                             return color.r, color.g, color.b, color.a
@@ -75,7 +74,7 @@ function MeleeIndicator:GetOptions(onChange)
                 name = "",
                 order = 5,
                 inline = true,
-                args = ItruliaQoL:createFontOptions(function() return MeleeIndicator.db.font end, function() 
+                args = ItruliaQoL:createFontOptions(function() return MeleeIndicator.db.font end, function()
                     onChange()
                 end)
             },

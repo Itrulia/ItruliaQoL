@@ -1,6 +1,5 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 local moduleName = "MacroFactory"
-local LSM = ItruliaQoL.LSM
 
 local MacroFactory = ItruliaQoL:NewModule(moduleName)
 
@@ -19,6 +18,36 @@ MacroFactory.macros = {}
 ]]
 function MacroFactory:RegisterMacro(def)
     table.insert(self.macros, def)
+end
+
+-- Registers a `/cast [@mouseover,help,nodead][] <spell>` macro per entry of
+-- { subgroup = "Dispels", name = "Cleanse", spellId = 4987 }. The spell name is
+-- resolved from the id at create time so the macro matches the client locale.
+-- Macro names are capped at 16 characters.
+function MacroFactory:RegisterMouseoverMacros(group, spells)
+    for _, def in ipairs(spells) do
+        self:RegisterMacro({
+            group = group,
+            subgroup = def.subgroup,
+            name = def.name,
+            desc = "Casts " .. (C_Spell.GetSpellName(def.spellId) or def.name) .. " on your mouseover, otherwise on your target",
+            icon = def.spellId,
+            create = function(name)
+                local spell = C_Spell.GetSpellName(def.spellId)
+
+                if not spell then
+                    return
+                end
+
+                local body = table.concat({
+                    "#showtooltip",
+                    "/cast [@mouseover,help,nodead][] " .. spell,
+                }, "\n")
+
+                self:CreateOrUpdateMacro(name, body, true)
+            end
+        })
+    end
 end
 
 function MacroFactory:ResolveIcon(icon)

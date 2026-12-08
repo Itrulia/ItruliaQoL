@@ -1,10 +1,10 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 function ItruliaQoL:GetGeneralOptions()
     return {
         description = {
             type = "description",
-            name =  "You can move things around using the native Edit Mode. Test mode will automatically be turned on\n\n Note that it ignores the Edit Mode layouts \n\n",
+            name =  "You can move things around with the native Edit Mode. Test mode turns on automatically.\n\nPositions are not saved per Edit Mode layout.\n\n",
             width = "full",
             order = 1,
         },

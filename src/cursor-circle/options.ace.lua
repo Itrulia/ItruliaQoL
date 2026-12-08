@@ -1,5 +1,4 @@
-local addonName, ItruliaQoL = ...
-local LSM = ItruliaQoL.LSM
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "CursorCircle"
 local CursorCircle = ItruliaQoL:GetModule(moduleName)
@@ -13,7 +12,7 @@ function CursorCircle:GetOptions(onChange)
             preview = ItruliaQoL:CreatePreviewOption(CursorCircle),
             description = {
                 type = "description",
-                name = "Puts a circle arounds your cursor \n\n",
+                name = "Draws a circle around your cursor.\n\n",
                 width = "full",
                 order = 1,
             },

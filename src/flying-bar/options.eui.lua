@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "FlyingBar"
 local FlyingBar = ItruliaQoL:GetModule(moduleName)
@@ -71,7 +71,7 @@ function FlyingBar:GetEUIOptions()
         name = "Flying Bar",
         rows = {
             {
-                text = "Dragonflying bar",
+                text = "Shows your vigor, Second Wind and speed while skyriding",
             },
             {
                 pair = {

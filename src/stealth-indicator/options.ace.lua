@@ -1,5 +1,4 @@
-local addonName, ItruliaQoL = ...
-local LSM = ItruliaQoL.LSM
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "StealthIndicator"
 local StealthIndicator = ItruliaQoL:GetModule(moduleName)
@@ -13,7 +12,7 @@ function StealthIndicator:GetOptions(onChange)
             preview = ItruliaQoL:CreatePreviewOption(StealthIndicator),
             description = {
                 type = "description",
-                name = "Shows an indicator text when stealthed (not invisible) \n\n",
+                name = "Shows a text while you are stealthed. Invisibility does not count.\n\n",
                 width = "full",
                 order = 1,
             },
@@ -75,7 +74,7 @@ function StealthIndicator:GetOptions(onChange)
                 name = "",
                 order = 5,
                 inline = true,
-                args = ItruliaQoL:createFontOptions(function() return StealthIndicator.db.font end, function() 
+                args = ItruliaQoL:createFontOptions(function() return StealthIndicator.db.font end, function()
                     onChange()
                 end)
             },

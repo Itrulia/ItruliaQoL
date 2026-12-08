@@ -1,10 +1,10 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 local LSM = ItruliaQoL.LSM
 
 local moduleName = "DeathAlert"
 local DeathAlert = ItruliaQoL:GetModule(moduleName)
 
-local function optionsForRole(role) 
+local function optionsForRole(role)
     return {
         showAlert = {
             order = 1,
@@ -28,7 +28,7 @@ local function optionsForRole(role)
                     order = 1,
                     type = "toggle",
                     name = "Play sound",
-                    get = function() 
+                    get = function()
                         return DeathAlert.db.byRole.sound[role].enabled
                     end,
                     set = function(_, value)
@@ -41,7 +41,7 @@ local function optionsForRole(role)
                 sound = {
                     order = 2,
                     type = "select",
-                    dialogControl = "LSM30_Sound", 
+                    dialogControl = "LSM30_Sound",
                     name = "Sound",
                     values = LSM:HashTable("sound"),
                     get = function()
@@ -78,7 +78,7 @@ local function optionsForRole(role)
                     order = 1,
                     type = "toggle",
                     name = "Play TTS",
-                    get = function() 
+                    get = function()
                         return DeathAlert.db.byRole.tts[role].enabled
                     end,
                     set = function(_, value)
@@ -126,7 +126,7 @@ function DeathAlert:GetOptions(onChange)
             preview = ItruliaQoL:CreatePreviewOption(DeathAlert),
             description = {
                 type = "description",
-                name = "Shows an alert when someone in your party or raid dies \n\n",
+                name = "Shows an alert when someone in your party or raid dies.\n\n",
                 width = "full",
                 order = 1,
             },
@@ -204,7 +204,7 @@ function DeathAlert:GetOptions(onChange)
                 name = "",
                 order = 5,
                 inline = true,
-                args = ItruliaQoL:createFontOptions(function() return DeathAlert.db.font end, function() 
+                args = ItruliaQoL:createFontOptions(function() return DeathAlert.db.font end, function()
                     onChange()
                 end)
             },
@@ -218,7 +218,7 @@ function DeathAlert:GetOptions(onChange)
                         order = 1,
                         type = "toggle",
                         name = "Play sound",
-                        get = function() 
+                        get = function()
                             return DeathAlert.db.playSound
                         end,
                         set = function(_, value)
@@ -253,7 +253,7 @@ function DeathAlert:GetOptions(onChange)
                         order = 1,
                         type = "toggle",
                         name = "Play TTS",
-                        get = function() 
+                        get = function()
                             return DeathAlert.db.playTTS
                         end,
                         set = function(_, value)
@@ -319,7 +319,7 @@ function DeathAlert:GetOptions(onChange)
                         type = "input",
                         multiline = true,
                         name = "Whitelist names",
-                        desc = "Comma seperated list of names",
+                        desc = "Only alert for these players. Separate names with commas.",
                         get = function()
                             return DeathAlert.db.whitelist
                         end,
@@ -338,7 +338,7 @@ function DeathAlert:GetOptions(onChange)
                         type = "input",
                         multiline = true,
                         name = "Blacklist names",
-                        desc = "Comma seperated list of names",
+                        desc = "Never alert for these players. Separate names with commas. Ignored while the whitelist has names.",
                         get = function()
                             return DeathAlert.db.blacklist
                         end,
@@ -353,14 +353,14 @@ function DeathAlert:GetOptions(onChange)
             },
             byRole = {
                 type = "group",
-                name = "Settings based on dead player's role",
+                name = "Settings by the dead player's role",
                 order = 9,
                 inline = true,
                 args = {
                     description = {
                         type = "description",
-                        name = "These settings only work while in a raid as you might not care about a dps standing in fire ;) \n" 
-                        .. "Empty settings will fallback to the settings above \n\n",
+                        name = "These settings only apply in a raid, where you might not care about a DPS standing in fire ;)\n"
+                        .. "Empty settings fall back to the settings above.\n\n",
                         width = "full",
                         order = 1,
                     },

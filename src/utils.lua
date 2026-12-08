@@ -1,8 +1,8 @@
-local addonName, ItruliaQoL = ...
+local addonName, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 ItruliaQoL.playerClass = select(2, UnitClass("player"));
 
--- Forever runs the 12.x engine with vanilla content and reports a 1.60+ interface number (16001). 
+-- Forever runs the 12.x engine with vanilla content and reports a 1.60+ interface number (16001).
 -- Classic Era reports 115xx and retail 12xxxx.
 ItruliaQoL.interfaceVersion = select(4, GetBuildInfo())
 ItruliaQoL.isForever = type(ItruliaQoL.interfaceVersion) == "number" and ItruliaQoL.interfaceVersion >= 16000 and ItruliaQoL.interfaceVersion < 20000
@@ -101,12 +101,19 @@ function ItruliaQoL:GetInterruptSpell()
 end
 
 
-ItruliaQoL.battleRezSpells = {
-    DEATHKNIGHT = 61999,  -- Raise Ally
-    DRUID = 20484,        -- Rebirth (same id in forever)
-    PALADIN = 391054,     -- Intercession
-    WARLOCK = 20707,      -- Soulstone
-}
+if ItruliaQoL.isForever then
+    -- Vanilla has no combat res outside of druids.
+    ItruliaQoL.battleRezSpells = {
+        DRUID = 20484,        -- Rebirth
+    }
+else
+    ItruliaQoL.battleRezSpells = {
+        DEATHKNIGHT = 61999,  -- Raise Ally
+        DRUID = 20484,        -- Rebirth
+        PALADIN = 391054,     -- Intercession
+        WARLOCK = 20707,      -- Soulstone
+    }
+end
 
 function ItruliaQoL:GetBattleRezSpell()
     return self.battleRezSpells[self.playerClass]
@@ -202,6 +209,7 @@ function ItruliaQoL:IsSpellKnown(spellId)
 
     return C_SpellBook.IsSpellInSpellBook(spellId, Enum.SpellBookSpellBank.Player, false)
         or C_SpellBook.IsSpellKnown(spellId, Enum.SpellBookSpellBank.Player)
+        ---@diagnostic disable-next-line: deprecated
         or (IsPlayerSpell and IsPlayerSpell(spellId))
         or false
 end
@@ -266,7 +274,7 @@ function ItruliaQoL:OnDragonRidingChange(onEvent)
     mountFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
     mountFrame:RegisterEvent("PLAYER_CAN_GLIDE_CHANGED")
     mountFrame:RegisterEvent("PLAYER_MOUNT_DISPLAY_CHANGED")
-    mountFrame:SetScript("OnEvent", function() 
+    mountFrame:SetScript("OnEvent", function()
         onEvent(ItruliaQoL:CanGlide())
     end)
 
@@ -304,6 +312,8 @@ function ItruliaQoL:ChatLink(handlerName, payload, text)
     return ("|Hgarrmission:%s:%s:%s|h|cff00ccff[%s]|r|h"):format(addonName, handlerName, payload or "", text)
 end
 
+---@param guid string?
+---@return string?
 function ItruliaQoL:UnitTokenFromGUID(guid)
     if not guid or hasanysecretvalues(guid) then
         return nil
@@ -311,19 +321,22 @@ function ItruliaQoL:UnitTokenFromGUID(guid)
 
     local token = UnitTokenFromGUID(guid)
 
-    if token then
+    if token and canaccessvalue(token) then
         return token
     end
 
-    if guid == UnitGUID("player") then
+    local playerGuid = UnitGUID("player")
+
+    if canaccessvalue(playerGuid) and guid == playerGuid then
         return "player"
     end
 
     if IsInRaid() then
         for i = 1, 40 do
             local unit = "raid" .. i
+            local unitGuid = UnitGUID(unit)
 
-            if guid == UnitGUID(unit) then
+            if canaccessvalue(unitGuid) and guid == unitGuid then
                 return unit
             end
         end
@@ -332,8 +345,9 @@ function ItruliaQoL:UnitTokenFromGUID(guid)
     if IsInGroup() then
         for i = 1, 4 do
             local unit = "party" .. i
+            local unitGuid = UnitGUID(unit)
 
-            if guid == UnitGUID(unit) then
+            if canaccessvalue(unitGuid) and guid == unitGuid then
                 return unit
             end
         end
@@ -439,4 +453,30 @@ function ItruliaQoL:CreateBackground(frame, r, g, b, a)
     end
 
     return background
+end
+
+function ItruliaQoL:ResolveItemId(value)
+    if type(value) == "number" then
+        return C_Item.GetItemInfoInstant(value) and value or nil
+    end
+
+    value = strtrim(value or "")
+
+    if value == "" then
+        return nil
+    end
+
+    local linkId = tonumber(value:match("item:(%d+)"))
+
+    if linkId then
+        return linkId
+    end
+
+    local numericId = tonumber(value)
+
+    if numericId then
+        return C_Item.GetItemInfoInstant(numericId) and numericId or nil
+    end
+
+    return (C_Item.GetItemInfoInstant(value))
 end

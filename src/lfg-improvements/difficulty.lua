@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "LFGImprovements"
 local LFGImprovements = ItruliaQoL:GetModule(moduleName)
@@ -93,7 +93,7 @@ ItruliaQoL:RegisterChatLink(difficultyLinkHandler, function(payload)
     kind.previous = nil
     kind.Set(previous)
 
-    ItruliaQoL:Print(("%s difficulty reverted to |cffffff00%s|r, it won't be changed automatically until reload."):format(
+    ItruliaQoL:Print(("%s difficulty reverted to |cffffff00%s|r. It won't be changed automatically until reload."):format(
         kind.label,
         DifficultyName(previous)
     ))

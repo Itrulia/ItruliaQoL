@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local addonName, ItruliaQoL = ... ---@type string, ItruliaQoL
 local moduleName = "Misc"
 
 local Misc = ItruliaQoL:NewModule(moduleName)

@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "LFGImprovements"
 local LFGImprovements = ItruliaQoL:GetModule(moduleName)
@@ -11,7 +11,7 @@ function LFGImprovements:GetOptions(onChange)
         args = {
             description = {
                 type = "description",
-                name = "Group Finder helpers: automatic role confirmation, a reminder of the key you joined, automatic loot rolls and automatic difficulty selection\n\n",
+                name = "Group Finder helpers that confirm your role, remind you which key you joined, roll on loot and set the instance difficulty for you\n\n",
                 width = "full",
                 order = 1,
             },
@@ -48,7 +48,7 @@ function LFGImprovements:GetOptions(onChange)
                 order = 20,
                 type = "toggle",
                 width = "full",
-                name = "Remind you in the chat what mythic+ key you joined",
+                name = "Remind you in chat which Mythic+ key you joined",
                 disabled = function()
                     return not LFGImprovements.db.enabled
                 end,
@@ -117,7 +117,7 @@ function LFGImprovements:GetOptions(onChange)
                 type = "toggle",
                 width = "full",
                 name = "Auto transmog/greed",
-                desc = "Stays out of the way while RCLootCouncil is handling the loot for the group.",
+                desc = "Rolls transmog or greed on items you can't need. Does nothing while RCLootCouncil handles the group's loot.",
                 disabled = function()
                     return not LFGImprovements.db.enabled
                 end,

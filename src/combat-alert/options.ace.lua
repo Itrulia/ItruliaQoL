@@ -1,5 +1,4 @@
-local addonName, ItruliaQoL = ...
-local LSM = ItruliaQoL.LSM
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
 local moduleName = "CombatAlert"
 local CombatAlert = ItruliaQoL:GetModule(moduleName)
@@ -13,7 +12,7 @@ function CombatAlert:GetOptions(onChange)
             preview = ItruliaQoL:CreatePreviewOption(CombatAlert),
             description = {
                 type = "description",
-                name = "Shows an alert when entering or leaving combat \n\n",
+                name = "Shows an alert when you enter or leave combat\n\n",
                 width = "full",
                 order = 1,
             },
@@ -111,7 +110,7 @@ function CombatAlert:GetOptions(onChange)
                 name = "",
                 order = 5,
                 inline = true,
-                args = ItruliaQoL:createFontOptions(function() return CombatAlert.db.font end, function() 
+                args = ItruliaQoL:createFontOptions(function() return CombatAlert.db.font end, function()
                     onChange()
                 end)
             },

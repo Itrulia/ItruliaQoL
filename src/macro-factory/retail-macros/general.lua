@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 local moduleName = "MacroFactory"
 local MacroFactory = ItruliaQoL:GetModule(moduleName)
 
@@ -21,9 +21,9 @@ MacroFactory:RegisterMacro({
 MacroFactory:RegisterMacro({
     group = "General",
     name = "Focus Kick",
-    desc = "Macro that kicks your focus target if it's set and else tab targets to the next casting mob, kicks and then tabs back",
-    icon = function() 
-        return ItruliaQoL:GetInterruptSpell() 
+    desc = "Kicks your focus if you have one. Otherwise it tab targets to the next casting mob, kicks it and tabs back",
+    icon = function()
+        return ItruliaQoL:GetInterruptSpell()
     end,
     create = function(name)
         local focusCast = MacroFactory:BuildInterruptCast("@focus,harm")
@@ -51,9 +51,9 @@ MacroFactory:RegisterMacro({
 MacroFactory:RegisterMacro({
     group = "General",
     name = "Tab Kick",
-    desc = "Macro that tab targets to the next casting mob, kicks and then tabs back",
+    desc = "Tab targets to the next casting mob, kicks it and tabs back",
     icon = function()
-        return ItruliaQoL:GetInterruptSpell() 
+        return ItruliaQoL:GetInterruptSpell()
     end,
     create = function(name)
         local tabCast = MacroFactory:BuildInterruptCast()

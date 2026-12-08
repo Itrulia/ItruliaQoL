@@ -1,4 +1,4 @@
-local addonName, ItruliaQoL = ...
+local addonName, ItruliaQoL = ... ---@type string, ItruliaQoL
 local moduleName = "SummonHelper"
 
 local LSM = ItruliaQoL.LSM
@@ -72,10 +72,10 @@ local glowStarters = {
         local pixel = SummonHelper.db.pixel
         local thickness = PixelUtil.GetNearestPixelSize(pixel.thickness, highlight:GetEffectiveScale(), 1)
         LCG.PixelGlow_Start(
-            highlight, 
+            highlight,
             {pixel.color.r, pixel.color.g, pixel.color.b, 1},
-            pixel.lines, 1 / pixel.speed, 
-            nil, 
+            pixel.lines, 1 / pixel.speed,
+            nil,
             thickness
         )
     end,
@@ -138,7 +138,7 @@ end
 function SummonHelper:Highlight(unit)
     local guid = UnitGUID(unit)
 
-    if not guid then
+    if not guid or not canaccessvalue(guid) then
         return
     end
 
@@ -243,7 +243,13 @@ function SummonHelper:IsRitualReady()
         return false
     end
 
-    return cdInfo.timeUntilEndOfStartRecovery == 0 or cdInfo.isOnGCD == true
+    local remaining = cdInfo.timeUntilEndOfStartRecovery
+
+    if canaccessvalue(remaining) and remaining == 0 then
+        return true
+    end
+
+    return cdInfo.isOnGCD == true
 end
 
 function SummonHelper:MaybeShowStoneReminder()
@@ -420,6 +426,7 @@ function SummonHelper:EnsureFrame()
         frame:RegisterEvent(event)
     end
 
+    ---@diagnostic disable-next-line: undefined-field
     LGF.RegisterCallback(self, "GETFRAME_REFRESH", function()
         self:RefreshHighlightAnchors()
     end)
