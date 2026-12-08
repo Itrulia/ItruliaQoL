@@ -480,3 +480,38 @@ function ItruliaQoL:ResolveItemId(value)
 
     return (C_Item.GetItemInfoInstant(value))
 end
+
+function ItruliaQoL:GetAuctionPrice(itemId)
+    local tsm = _G.TSM_API
+
+    if tsm and tsm.GetCustomPriceValue then
+        local ok, price = pcall(tsm.GetCustomPriceValue, "DBMinBuyout", "i:" .. itemId)
+
+        if ok and price then
+            return price
+        end
+    end
+
+    local auctionator = _G.Auctionator
+
+    if auctionator and auctionator.API and auctionator.API.v1 then
+        local ok, price = pcall(auctionator.API.v1.GetAuctionPriceByItemID, addonName, itemId)
+
+        if ok and price then
+            return price
+        end
+    end
+
+    local auctioneer = _G.AucAdvanced
+    local itemLink = select(2, C_Item.GetItemInfo(itemId))
+
+    if auctioneer and auctioneer.API and auctioneer.API.GetMarketValue and itemLink then
+        local ok, price = pcall(auctioneer.API.GetMarketValue, itemLink)
+
+        if ok and price then
+            return price
+        end
+    end
+
+    return nil
+end
