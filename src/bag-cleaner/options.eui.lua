@@ -77,7 +77,7 @@ local function categoryRows(category)
             {
                 type = "select",
                 label = "Action",
-                tooltip = "Ask first shows a prompt for each item. Choosing Keep stops the prompts for that item until you reload.",
+                tooltip = "Sell at vendor sells the items the next time you open a merchant. Items without a sell price are left alone.",
                 values = BagCleaner.actionValues,
                 order = BagCleaner.actionOrder,
                 get = function()
@@ -127,6 +127,21 @@ local function categoryRows(category)
                     },
                 },
             },
+        } },
+        { pair = {
+            {
+                type = "toggle",
+                label = "Ask first",
+                tooltip = "Shows a prompt for each item before it is deleted or sold. Choosing Keep stops the prompts for that item until you reload.",
+                get = function()
+                    return category.ask
+                end,
+                set = function(value)
+                    category.ask = value
+                    BagCleaner:Scan()
+                end,
+            },
+            { type = "empty" },
         } },
         { type = "icons", items = itemIcons(category) },
         { pair = {

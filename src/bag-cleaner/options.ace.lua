@@ -84,7 +84,7 @@ local function categoryGroup(category, index)
                 order = 3,
                 type = "select",
                 name = "Action",
-                desc = "Ask first shows a prompt for each item. Choosing Keep stops the prompts for that item until you reload.",
+                desc = "Sell at vendor sells the items the next time you open a merchant. Items without a sell price are left alone.",
                 values = BagCleaner.actionValues,
                 sorting = BagCleaner.actionOrder,
                 get = function()
@@ -95,8 +95,21 @@ local function categoryGroup(category, index)
                     BagCleaner:Scan()
                 end,
             },
-            condition = {
+            ask = {
                 order = 4,
+                type = "toggle",
+                name = "Ask first",
+                desc = "Shows a prompt for each item before it is deleted or sold. Choosing Keep stops the prompts for that item until you reload.",
+                get = function()
+                    return category.ask
+                end,
+                set = function(_, value)
+                    category.ask = value
+                    BagCleaner:Scan()
+                end,
+            },
+            condition = {
+                order = 5,
                 type = "select",
                 name = "When",
                 desc = "Low bag space only deletes enough stacks to get back to the free slot threshold, cheapest first.",
@@ -111,7 +124,7 @@ local function categoryGroup(category, index)
                 end,
             },
             freeSlots = {
-                order = 5,
+                order = 6,
                 type = "range",
                 name = "Free slots below",
                 desc = "Only free slots in your regular bags count. Quivers, ammo pouches, soul bags and the reagent bag are ignored, and only stacks in regular bags are deleted to make room.",
@@ -130,14 +143,14 @@ local function categoryGroup(category, index)
                 end,
             },
             items = {
-                order = 6,
+                order = 7,
                 type = "group",
                 name = "Items",
                 inline = true,
                 args = itemArgs(category),
             },
             addItem = {
-                order = 7,
+                order = 8,
                 type = "input",
                 name = "Add item",
                 desc = "An item ID, an item link (shift-click an item into the box) or the name of an item you have seen this session.",
@@ -149,7 +162,7 @@ local function categoryGroup(category, index)
                 end,
             },
             pickFromBags = {
-                order = 8,
+                order = 9,
                 type = "execute",
                 name = "Select from bags",
                 func = function()

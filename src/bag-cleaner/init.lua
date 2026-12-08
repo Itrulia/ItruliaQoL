@@ -4,15 +4,15 @@ local moduleName = "BagCleaner"
 local BagCleaner = ItruliaQoL:NewModule(moduleName)
 
 BagCleaner.actionDelete = "DELETE"
-BagCleaner.actionAsk = "ASK"
+BagCleaner.actionSell = "SELL"
 BagCleaner.conditionAlways = "ALWAYS"
 BagCleaner.conditionLowSpace = "LOW_SPACE"
 
 BagCleaner.actionValues = {
-    [BagCleaner.actionDelete] = "Delete automatically",
-    [BagCleaner.actionAsk] = "Ask first",
+    [BagCleaner.actionDelete] = "Delete",
+    [BagCleaner.actionSell] = "Sell at vendor",
 }
-BagCleaner.actionOrder = { BagCleaner.actionDelete, BagCleaner.actionAsk }
+BagCleaner.actionOrder = { BagCleaner.actionDelete, BagCleaner.actionSell }
 
 BagCleaner.conditionValues = {
     [BagCleaner.conditionAlways] = "Always",
@@ -35,6 +35,8 @@ end
 BagCleaner.bagIds = bagIds
 
 local pendingStacks = {}
+local sellStacks = {}
+local soldSlots = {}
 local approvedItems = {}
 local declinedItems = {}
 local askQueue = {}
@@ -49,6 +51,13 @@ end
 
 function BagCleaner:GetCategories()
     self.db.categories = self.db.categories or {}
+
+    for _, category in ipairs(self.db.categories) do
+        if category.action == "ASK" then
+            category.action = self.actionDelete
+            category.ask = true
+        end
+    end
 
     return self.db.categories
 end
@@ -102,7 +111,8 @@ function BagCleaner:AddCategory(name)
 
     table.insert(self:GetCategories(), {
         name = name,
-        action = self.actionAsk,
+        action = self.actionDelete,
+        ask = true,
         condition = self.conditionAlways,
         freeSlots = 5,
         items = {},
@@ -218,7 +228,13 @@ function BagCleaner:CollectStacks()
 
             if category and not info.isLocked then
                 local count = info.stackCount or 1
-                local skipped = category.action == self.actionAsk and declinedItems[info.itemID]
+                local value = getSellValue(info.itemID, count)
+                local skipped = category.ask and declinedItems[info.itemID]
+
+                if category.action == self.actionSell then
+                    skipped = skipped or not self.merchantOpen or info.hasNoValue or value == 0
+                        or soldSlots[bag .. ":" .. slot]
+                end
 
                 if not skipped then
                     stacks[#stacks + 1] = {
@@ -229,7 +245,7 @@ function BagCleaner:CollectStacks()
                         link = info.hyperlink,
                         category = category,
                         freesSlot = isGeneralBag,
-                        value = getSellValue(info.itemID, count),
+                        value = value,
                     }
                 end
             end
@@ -276,6 +292,7 @@ end
 
 function BagCleaner:Scan()
     wipe(pendingStacks)
+    wipe(sellStacks)
 
     if not self.db or not self.db.enabled or InCombatLockdown() or UnitIsDeadOrGhost("player") then
         return
@@ -289,8 +306,12 @@ function BagCleaner:Scan()
     for _, stack in ipairs(self:BuildPlan()) do
         plannedItems[stack.itemId] = true
 
-        if stack.category.action == self.actionDelete or approvedItems[stack.itemId] then
-            pendingStacks[#pendingStacks + 1] = stack
+        if not stack.category.ask or approvedItems[stack.itemId] then
+            if stack.category.action == self.actionSell then
+                sellStacks[#sellStacks + 1] = stack
+            else
+                pendingStacks[#pendingStacks + 1] = stack
+            end
         else
             local details = askDetails[stack.itemId]
 
@@ -311,6 +332,10 @@ function BagCleaner:Scan()
     end
 
     self:UpdateQuestion()
+
+    if #sellStacks > 0 and not self.selling then
+        self:SellNextStack()
+    end
 end
 
 function BagCleaner:UpdateQuestion()
@@ -337,7 +362,10 @@ function BagCleaner:UpdateQuestion()
     end
 
     askingItemId = itemId
-    StaticPopup_Show("ITRULIAQOL_BAG_CLEANER_ASK", details.category.name, link, { itemId = itemId })
+
+    local dialog = details.category.action == self.actionSell and "ITRULIAQOL_BAG_CLEANER_ASK_SELL" or "ITRULIAQOL_BAG_CLEANER_ASK"
+
+    StaticPopup_Show(dialog, details.category.name, link, { itemId = itemId })
 end
 
 -- Taking a question down is not the player answering it.
@@ -346,10 +374,11 @@ local hidingQuestion = false
 function BagCleaner:HideQuestion()
     hidingQuestion = true
     StaticPopup_Hide("ITRULIAQOL_BAG_CLEANER_ASK")
+    StaticPopup_Hide("ITRULIAQOL_BAG_CLEANER_ASK_SELL")
     hidingQuestion = false
 end
 
-function BagCleaner:AnswerQuestion(itemId, delete)
+function BagCleaner:AnswerQuestion(itemId, approved)
     if hidingQuestion then
         return
     end
@@ -358,7 +387,7 @@ function BagCleaner:AnswerQuestion(itemId, delete)
         askingItemId = nil
     end
 
-    if delete then
+    if approved then
         approvedItems[itemId] = true
     else
         declinedItems[itemId] = true
@@ -385,7 +414,7 @@ function BagCleaner:DeleteNextStack()
 
     local category = self:GetCategoryForItem(stack.itemId)
 
-    if not category or (category.action ~= self.actionDelete and not approvedItems[stack.itemId]) then
+    if not category or category.action ~= self.actionDelete or (category.ask and not approvedItems[stack.itemId]) then
         return
     end
 
@@ -407,6 +436,37 @@ function BagCleaner:DeleteNextStack()
     if CursorHasItem() then
         ClearCursor()
     end
+end
+
+-- Selling everything in one frame makes the server drop some of the sales.
+function BagCleaner:SellNextStack()
+    self.selling = false
+
+    local stack = table.remove(sellStacks, 1)
+
+    if not stack or not self.merchantOpen then
+        return
+    end
+
+    local info = C_Container.GetContainerItemInfo(stack.bag, stack.slot)
+
+    -- A sale the merchant refuses leaves the item in place, so each slot is only tried once per visit.
+    if info and info.itemID == stack.itemId and not info.isLocked then
+        soldSlots[stack.bag .. ":" .. stack.slot] = true
+        C_Container.UseContainerItem(stack.bag, stack.slot)
+
+        if self.db.announce then
+            local link = info.hyperlink or self:GetItemName(stack.itemId)
+            local count = info.stackCount or 1
+
+            ItruliaQoL:Print(("Sold %s%s"):format(link, count > 1 and (" x" .. count) or ""))
+        end
+    end
+
+    self.selling = true
+    C_Timer.After(0.2, function()
+        self:SellNextStack()
+    end)
 end
 
 local function onInput()
@@ -441,6 +501,15 @@ local function OnEvent(self, event)
     if event == "PLAYER_REGEN_ENABLED" then
         BagCleaner:SetupInputHooks()
         BagCleaner:UpdateInputFrame()
+    end
+
+    if event == "MERCHANT_SHOW" then
+        BagCleaner.merchantOpen = true
+        wipe(soldSlots)
+    end
+
+    if event == "MERCHANT_CLOSED" then
+        BagCleaner.merchantOpen = false
     end
 
     if event == "BAG_UPDATE_DELAYED" then
@@ -481,10 +550,13 @@ function BagCleaner:RefreshConfig()
         eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
         eventFrame:RegisterEvent("PLAYER_UNGHOST")
         eventFrame:RegisterEvent("PLAYER_ALIVE")
+        eventFrame:RegisterEvent("MERCHANT_SHOW")
+        eventFrame:RegisterEvent("MERCHANT_CLOSED")
         eventFrame:SetScript("OnEvent", OnEvent)
     else
         eventFrame:UnregisterAllEvents()
         eventFrame:SetScript("OnEvent", nil)
+        self.merchantOpen = false
         askingItemId = nil
         self:HideQuestion()
     end
@@ -525,3 +597,7 @@ StaticPopupDialogs["ITRULIAQOL_BAG_CLEANER_ASK"] = {
     hideOnEscape = true,
     preferredIndex = 3,
 }
+
+StaticPopupDialogs["ITRULIAQOL_BAG_CLEANER_ASK_SELL"] = CopyTable(StaticPopupDialogs["ITRULIAQOL_BAG_CLEANER_ASK"])
+StaticPopupDialogs["ITRULIAQOL_BAG_CLEANER_ASK_SELL"].text = "%s\n\nSell %s?"
+StaticPopupDialogs["ITRULIAQOL_BAG_CLEANER_ASK_SELL"].button1 = "Sell"
