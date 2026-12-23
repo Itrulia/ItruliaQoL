@@ -36,6 +36,7 @@ BagCleaner.bagIds = bagIds
 
 local pendingStacks = {}
 local sellStacks = {}
+local auctionStacks = {}
 local soldSlots = {}
 local approvedItems = {}
 local declinedItems = {}
@@ -70,6 +71,18 @@ function BagCleaner:GetCategoryForItem(itemId)
     end
 
     return nil
+end
+
+function BagCleaner:GetCategoriesForItem(itemId)
+    local categories = {}
+
+    for _, category in ipairs(self:GetCategories()) do
+        if category.items and category.items[itemId] then
+            categories[#categories + 1] = category
+        end
+    end
+
+    return categories
 end
 
 function BagCleaner:HasCategory(category)
@@ -143,12 +156,6 @@ function BagCleaner:AddItem(category, value)
         return false
     end
 
-    for _, existing in ipairs(self:GetCategories()) do
-        if existing.items then
-            existing.items[itemId] = nil
-        end
-    end
-
     category.items = category.items or {}
     category.items[itemId] = true
     declinedItems[itemId] = nil
@@ -210,6 +217,62 @@ function BagCleaner:NotifyOptionsChanged()
     self:Scan()
 end
 
+function BagCleaner:IsSlotSold(bag, slot)
+    return soldSlots[bag .. ":" .. slot] or false
+end
+
+function BagCleaner:QueueAuctionSales(links)
+    wipe(auctionStacks)
+
+    if not self.merchantOpen then
+        return
+    end
+
+    for _, bag in ipairs(bagIds) do
+        for slot = 1, C_Container.GetContainerNumSlots(bag) do
+            local info = C_Container.GetContainerItemInfo(bag, slot)
+
+            if info and info.hyperlink and links[info.hyperlink] and not info.isLocked and not soldSlots[bag .. ":" .. slot] then
+                auctionStacks[#auctionStacks + 1] = { bag = bag, slot = slot, itemId = info.itemID }
+            end
+        end
+    end
+
+    if #auctionStacks > 0 and not self.selling then
+        self:SellNextStack()
+    end
+end
+
+function BagCleaner:CanApply(category, info, value, slotKey)
+    if category.ask and declinedItems[info.itemID] then
+        return false
+    end
+
+    if category.action == self.actionSell then
+        return self.merchantOpen and not info.hasNoValue and value > 0 and not soldSlots[slotKey]
+    end
+
+    return true
+end
+
+-- An item can sit in several categories. Of those that can act on it right now, one
+-- that always applies wins over one that waits for low bag space, then list order.
+function BagCleaner:PickCategory(info, value, slotKey)
+    local lowSpaceCategory = nil
+
+    for _, category in ipairs(self:GetCategoriesForItem(info.itemID)) do
+        if self:CanApply(category, info, value, slotKey) then
+            if category.condition ~= self.conditionLowSpace then
+                return category
+            end
+
+            lowSpaceCategory = lowSpaceCategory or category
+        end
+    end
+
+    return lowSpaceCategory
+end
+
 function BagCleaner:CollectStacks()
     local stacks = {}
     local freeSlots = 0
@@ -224,19 +287,13 @@ function BagCleaner:CollectStacks()
 
         for slot = 1, C_Container.GetContainerNumSlots(bag) do
             local info = C_Container.GetContainerItemInfo(bag, slot)
-            local category = info and info.itemID and self:GetCategoryForItem(info.itemID)
 
-            if category and not info.isLocked then
+            if info and info.itemID and not info.isLocked then
                 local count = info.stackCount or 1
                 local value = getSellValue(info.itemID, count)
-                local skipped = category.ask and declinedItems[info.itemID]
+                local category = self:PickCategory(info, value, bag .. ":" .. slot)
 
-                if category.action == self.actionSell then
-                    skipped = skipped or not self.merchantOpen or info.hasNoValue or value == 0
-                        or soldSlots[bag .. ":" .. slot]
-                end
-
-                if not skipped then
+                if category then
                     stacks[#stacks + 1] = {
                         bag = bag,
                         slot = slot,
@@ -412,9 +469,9 @@ function BagCleaner:DeleteNextStack()
         return
     end
 
-    local category = self:GetCategoryForItem(stack.itemId)
+    local category = stack.category
 
-    if not category or category.action ~= self.actionDelete or (category.ask and not approvedItems[stack.itemId]) then
+    if not self:HasCategory(category) or not (category.items and category.items[stack.itemId]) or category.action ~= self.actionDelete or (category.ask and not approvedItems[stack.itemId]) then
         return
     end
 
@@ -442,7 +499,7 @@ end
 function BagCleaner:SellNextStack()
     self.selling = false
 
-    local stack = table.remove(sellStacks, 1)
+    local stack = table.remove(sellStacks, 1) or table.remove(auctionStacks, 1)
 
     if not stack or not self.merchantOpen then
         return
@@ -506,14 +563,19 @@ local function OnEvent(self, event)
     if event == "MERCHANT_SHOW" then
         BagCleaner.merchantOpen = true
         wipe(soldSlots)
+        wipe(auctionStacks)
+        BagCleaner:OpenAuctionSales()
     end
 
     if event == "MERCHANT_CLOSED" then
         BagCleaner.merchantOpen = false
+        wipe(auctionStacks)
+        BagCleaner:HideAuctionSales()
     end
 
     if event == "BAG_UPDATE_DELAYED" then
         BagCleaner:RefreshItemPicker()
+        BagCleaner:RefreshAuctionSales()
     end
 
     BagCleaner:Scan()
@@ -557,8 +619,10 @@ function BagCleaner:RefreshConfig()
         eventFrame:UnregisterAllEvents()
         eventFrame:SetScript("OnEvent", nil)
         self.merchantOpen = false
+        wipe(auctionStacks)
         askingItemId = nil
         self:HideQuestion()
+        self:HideAuctionSales()
     end
 
     self:UpdateInputFrame()

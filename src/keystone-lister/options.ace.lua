@@ -12,7 +12,7 @@ function KeystoneLister:GetOptions(onChange)
         args = {
             description = {
                 type = "description",
-                name = "A movable button that lists a keystone in the group finder without you having to open it. Click it to pick from every keystone in your group. Once the listing is up, Blizzard's edit screen opens so you can set the title, since addons cannot set it. While you are listed, the same button delists the group. Group members only show up if they run an addon that shares keystones, and you have to be solo or the group leader to list.\n\n",
+                name = "A movable button that lists a keystone from your group in the group finder.\n\n",
                 width = "full",
                 order = 1,
             },
@@ -199,7 +199,7 @@ function KeystoneLister:GetOptions(onChange)
                     preview = ItruliaQoL:CreatePreviewOption(KeystoneLister, 0, nil, KeystoneLister.pageListing),
                     requirementDescription = {
                         type = "description",
-                        name = "The requirements applicants must meet. When you list, both are capped at your own item level and rating, since the group finder rejects a listing you would not qualify for yourself.\n\n",
+                        name = "The requirements applicants must meet.\n\n",
                         width = "full",
                         order = 1,
                     },

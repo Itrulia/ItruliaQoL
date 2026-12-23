@@ -21,6 +21,18 @@ function Misc:GetEUIOptions()
                     Misc:RefreshConfig()
                 end,
             },
+            {
+                type = "toggle",
+                label = "Sync auction house favorites",
+                tooltip = "Shares auction house favorites between all your characters. Existing favorites are added to the shared list, and only unfavoriting an item removes it everywhere.",
+                get = function()
+                    return Misc.db.auctionHouseFavorites.enabled
+                end,
+                set = function(value)
+                    Misc.db.auctionHouseFavorites.enabled = value
+                    Misc:RefreshConfig()
+                end,
+            },
         },
     }
 end

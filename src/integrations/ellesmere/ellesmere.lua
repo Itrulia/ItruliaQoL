@@ -415,6 +415,7 @@ end
 --   { type = "input",   label=, width=, disabled=, get=, set= }
 --   { type = "execute", label=, disabled=, func= }
 --   { type = "icons",   items = { { icon=, label=, tooltip=, onClick=, desaturated= }, ... } }
+--   { type = "columns", columns = { { <icons item>, ... }, ... } }   -- icons in columns
 --
 -- Any control row may also carry
 --   cog = { title = "Popup Title", rows = { <row>, ... } }
@@ -600,6 +601,9 @@ function ItruliaQoL:RenderEUIList(widgets, parent, y, rows)
         elseif item.type == "icons" then
             _, h = self:RenderEUIIconGrid(parent, y, item.items or {})
             y = y - h
+        elseif item.type == "columns" then
+            _, h = self:RenderEUIIconColumns(parent, y, item.columns or {})
+            y = y - h
         else
             -- Anything else is a single control on its own full-width row.
             local cfg = halfConfig(item)
@@ -615,6 +619,103 @@ function ItruliaQoL:RenderEUIList(widgets, parent, y, rows)
     return y
 end
 
+local iconGridIconSize = 36
+local iconGridCellWidth = 84 -- horizontal stride per icon (icon + gap + label room)
+local iconGridRowHeight = 60 -- vertical stride per row (icon + label + gap)
+local iconGridTopInset = 8
+
+local function createEUIIconButton(EUI, frame, item, centerX, offsetY)
+    local PP = EUI.PanelPP or EUI.PP
+    local fontPath = (EUI.GetFontPath and EUI.GetFontPath()) or STANDARD_TEXT_FONT
+
+    local btn = CreateFrame("Button", nil, frame)
+    PP.Size(btn, iconGridIconSize, iconGridIconSize)
+    PixelUtil.SetPoint(btn, "TOP", frame, "TOPLEFT", centerX, offsetY)
+
+    local tex = btn:CreateTexture(nil, "ARTWORK")
+    tex:SetAllPoints()
+
+    if item.glyph then
+        tex:SetColorTexture(0.1, 0.1, 0.1, 1)
+
+        local glyph = btn:CreateFontString(nil, "OVERLAY")
+        glyph:SetFont(fontPath, 24, "")
+        glyph:SetTextColor(1, 1, 1, 0.8)
+        glyph:SetPoint("CENTER", btn, "CENTER", 0, 1)
+        glyph:SetText(item.glyph)
+    else
+        tex:SetTexture(item.icon)
+        tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    end
+
+    local bdr = CreateFrame("frame", nil, btn)
+    bdr:SetAllPoints()
+    bdr:SetFrameLevel(btn:GetFrameLevel() + 1)
+    PP.CreateBorder(bdr, 0, 0, 0, 1, 1)
+
+    local hoverBdr = CreateFrame("frame", nil, btn)
+    PixelUtil.SetPoint(hoverBdr, "TOPLEFT", btn, "TOPLEFT", -1, 1)
+    PixelUtil.SetPoint(hoverBdr, "BOTTOMRIGHT", btn, "BOTTOMRIGHT", 1, -1)
+    hoverBdr:SetFrameLevel(btn:GetFrameLevel() + 2)
+    local ar, ag, ab = EUI.GetAccentColor()
+    PP.CreateBorder(hoverBdr, ar, ag, ab, 1, 2)
+    hoverBdr:Hide()
+
+    local label = frame:CreateFontString(nil, "OVERLAY")
+    label:SetFont(fontPath, 12, "")
+    label:SetTextColor(1, 1, 1, 0.9)
+    PixelUtil.SetPoint(label, "TOP", btn, "BOTTOM", 0, -3)
+    label:SetWidth(iconGridCellWidth - 10)
+    label:SetWordWrap(false)
+    label:SetJustifyH("CENTER")
+    label:SetText((item.label or ""):gsub("\n", " "))
+
+    local function refreshState()
+        if item.desaturated then
+            tex:SetDesaturated(item.desaturated() and true or false)
+        end
+    end
+    refreshState()
+
+    btn:SetScript("OnEnter", function(self2)
+        hoverBdr:Show()
+        GameTooltip:SetOwner(self2, "ANCHOR_RIGHT")
+        if item.itemId then
+            GameTooltip:SetItemByID(item.itemId)
+        else
+            GameTooltip:SetText(item.label or "", 1, 1, 1, 1, true)
+        end
+        if item.tooltip then
+            GameTooltip:AddLine(item.tooltip, 1, 1, 1, true)
+        end
+        GameTooltip:Show()
+    end)
+    btn:SetScript("OnLeave", function()
+        hoverBdr:Hide()
+        GameTooltip:Hide()
+    end)
+    btn:SetScript("OnClick", function()
+        if item.onClick then
+            item.onClick()
+        end
+        refreshState()
+    end)
+    if item.onReceiveDrag then
+        btn:SetScript("OnReceiveDrag", function()
+            item.onReceiveDrag()
+        end)
+    end
+    if item.onDragStart then
+        btn:RegisterForDrag("LeftButton")
+        btn:SetScript("OnDragStart", function()
+            GameTooltip:Hide()
+            item.onDragStart()
+        end)
+    end
+
+    return btn
+end
+
 -- Renders a grid of clickable spell-icon buttons (a 1px-bordered icon with a
 -- label underneath and an accent hover border), matching EllesmereUI's own macro
 -- page. Used by the "icons" row type. Each item:
@@ -625,18 +726,12 @@ function ItruliaQoL:RenderEUIIconGrid(parent, y, items)
     local EUI = self.EUI
     local PP = EUI.PanelPP or EUI.PP
     local pad = EUI.CONTENT_PAD or 0
-    local fontPath = (EUI.GetFontPath and EUI.GetFontPath()) or STANDARD_TEXT_FONT
-
-    local iconSize = 36
-    local cellWidth = 84 -- horizontal stride per icon (icon + gap + label room)
-    local rowHeight = 60 -- vertical stride per row (icon + label + gap)
-    local topInset = 8
 
     local availW = parent:GetWidth() - pad * 2
-    local perRow = math.max(1, math.floor(availW / cellWidth))
+    local perRow = math.max(1, math.floor(availW / iconGridCellWidth))
     local count = #items
     local rows = math.ceil(count / perRow)
-    local height = topInset + rows * rowHeight
+    local height = iconGridTopInset + rows * iconGridRowHeight
 
     local frame = CreateFrame("frame", nil, parent)
     PP.Size(frame, availW, height)
@@ -648,86 +743,55 @@ function ItruliaQoL:RenderEUIIconGrid(parent, y, items)
         local col = idx % perRow
         -- Centre the (possibly partial) last row within the available width.
         local inThisRow = math.min(perRow, count - row * perRow)
-        local startX = (availW - inThisRow * cellWidth) / 2
-        local cx = startX + col * cellWidth + cellWidth / 2
-        local cy = -topInset - row * rowHeight
+        local startX = (availW - inThisRow * iconGridCellWidth) / 2
+        local cx = startX + col * iconGridCellWidth + iconGridCellWidth / 2
+        local cy = -iconGridTopInset - row * iconGridRowHeight
 
-        local btn = CreateFrame("Button", nil, frame)
-        PP.Size(btn, iconSize, iconSize)
-        PixelUtil.SetPoint(btn, "TOP", frame, "TOPLEFT", cx, cy)
+        createEUIIconButton(EUI, frame, item, cx, cy)
+    end
 
-        local tex = btn:CreateTexture(nil, "ARTWORK")
-        tex:SetAllPoints()
+    return frame, height
+end
 
-        if item.glyph then
-            tex:SetColorTexture(0.1, 0.1, 0.1, 1)
+-- Renders icons in columns that fill top to bottom, side by side and centred. Used
+-- by the "columns" row type. Each column is a list of the same items "icons" takes.
+-- Columns that don't fit the width wrap onto a new band below.
+function ItruliaQoL:RenderEUIIconColumns(parent, y, columns)
+    local EUI = self.EUI
+    local PP = EUI.PanelPP or EUI.PP
+    local pad = EUI.CONTENT_PAD or 0
 
-            local glyph = btn:CreateFontString(nil, "OVERLAY")
-            glyph:SetFont(fontPath, 24, "")
-            glyph:SetTextColor(1, 1, 1, 0.8)
-            glyph:SetPoint("CENTER", btn, "CENTER", 0, 1)
-            glyph:SetText(item.glyph)
-        else
-            tex:SetTexture(item.icon)
-            tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    local availW = parent:GetWidth() - pad * 2
+    local perBand = math.max(1, math.floor(availW / iconGridCellWidth))
+    local bandTops = {}
+    local height = 0
+
+    for bandStart = 1, #columns, perBand do
+        local tallest = 0
+
+        for index = bandStart, math.min(bandStart + perBand - 1, #columns) do
+            tallest = math.max(tallest, #columns[index])
         end
 
-        local bdr = CreateFrame("frame", nil, btn)
-        bdr:SetAllPoints()
-        bdr:SetFrameLevel(btn:GetFrameLevel() + 1)
-        PP.CreateBorder(bdr, 0, 0, 0, 1, 1)
+        bandTops[#bandTops + 1] = height
+        height = height + iconGridTopInset + tallest * iconGridRowHeight
+    end
 
-        local hoverBdr = CreateFrame("frame", nil, btn)
-        PixelUtil.SetPoint(hoverBdr, "TOPLEFT", btn, "TOPLEFT", -1, 1)
-        PixelUtil.SetPoint(hoverBdr, "BOTTOMRIGHT", btn, "BOTTOMRIGHT", 1, -1)
-        hoverBdr:SetFrameLevel(btn:GetFrameLevel() + 2)
-        local ar, ag, ab = EUI.GetAccentColor()
-        PP.CreateBorder(hoverBdr, ar, ag, ab, 1, 2)
-        hoverBdr:Hide()
+    local frame = CreateFrame("frame", nil, parent)
+    PP.Size(frame, availW, math.max(height, 1))
+    PP.Point(frame, "TOPLEFT", parent, "TOPLEFT", pad, y)
 
-        local label = frame:CreateFontString(nil, "OVERLAY")
-        label:SetFont(fontPath, 12, "")
-        label:SetTextColor(1, 1, 1, 0.9)
-        PixelUtil.SetPoint(label, "TOP", btn, "BOTTOM", 0, -3)
-        label:SetWidth(cellWidth - 10)
-        label:SetWordWrap(false)
-        label:SetJustifyH("CENTER")
-        label:SetText((item.label or ""):gsub("\n", " "))
+    for index, column in ipairs(columns) do
+        local band = math.floor((index - 1) / perBand)
+        local position = (index - 1) % perBand
+        local inThisBand = math.min(perBand, #columns - band * perBand)
+        local startX = (availW - inThisBand * iconGridCellWidth) / 2
+        local cx = startX + position * iconGridCellWidth + iconGridCellWidth / 2
 
-        local function refreshState()
-            if item.desaturated then
-                tex:SetDesaturated(item.desaturated() and true or false)
-            end
-        end
-        refreshState()
+        for row, item in ipairs(column) do
+            local cy = -bandTops[band + 1] - iconGridTopInset - (row - 1) * iconGridRowHeight
 
-        btn:SetScript("OnEnter", function(self2)
-            hoverBdr:Show()
-            GameTooltip:SetOwner(self2, "ANCHOR_RIGHT")
-            if item.itemId then
-                GameTooltip:SetItemByID(item.itemId)
-            else
-                GameTooltip:SetText(item.label or "", 1, 1, 1, 1, true)
-            end
-            if item.tooltip then
-                GameTooltip:AddLine(item.tooltip, 1, 1, 1, true)
-            end
-            GameTooltip:Show()
-        end)
-        btn:SetScript("OnLeave", function()
-            hoverBdr:Hide()
-            GameTooltip:Hide()
-        end)
-        btn:SetScript("OnClick", function()
-            if item.onClick then
-                item.onClick()
-            end
-            refreshState()
-        end)
-        if item.onReceiveDrag then
-            btn:SetScript("OnReceiveDrag", function()
-                item.onReceiveDrag()
-            end)
+            createEUIIconButton(EUI, frame, item, cx, cy)
         end
     end
 
@@ -1538,7 +1602,6 @@ local sectionByRow = {
     DeathAlert = sectionAlerts,
     MovementAlert = sectionAlerts,
     PotionAlert = sectionAlerts,
-    RighteousFuryAlert = sectionAlerts,
     RuneforgeAlert = sectionAlerts,
     SelfDispelAlert = sectionAlerts,
     StanceAlert = sectionAlerts,

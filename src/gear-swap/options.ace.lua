@@ -77,7 +77,7 @@ local function listGroup(listKey, order)
                 order = 2,
                 type = "input",
                 name = "Add item",
-                desc = "An item ID, an item link (shift-click an item into the box) or the name of an item you have seen this session.",
+                desc = "An item ID, link or name.",
                 get = function()
                     return ""
                 end,
@@ -112,7 +112,7 @@ function GearSwap:GetOptions(onChange)
         args = {
             description = {
                 type = "description",
-                name = "A bar of your equipped items for the slots you pick. Click an item to use it. Hover it, or right-click it if you set the flyout to open that way, to see the bag items that fit the slot, and pick one to swap it in. Shift right-click cancels a queued swap. The game blocks swapping armor and trinkets in combat, so a swap picked then happens once combat ends. Weapons swap right away.\n\n",
+                name = "A bar of your equipped items with a flyout to swap in items from your bags.\n\n",
                 width = "full",
                 order = 1,
             },
@@ -206,6 +206,22 @@ function GearSwap:GetOptions(onChange)
                             onChange()
                         end,
                     },
+                    flyoutIconSize = {
+                        order = 4.5,
+                        type = "range",
+                        name = "Flyout icon size",
+                        desc = "Size of the items in the flyout that opens over a slot.",
+                        min = 16,
+                        max = 64,
+                        step = 1,
+                        get = function()
+                            return GearSwap:GetFlyoutIconSize()
+                        end,
+                        set = function(_, value)
+                            GearSwap.db.flyoutIconSize = value
+                            onChange()
+                        end,
+                    },
                     spacing = {
                         order = 5,
                         type = "range",
@@ -261,7 +277,7 @@ function GearSwap:GetOptions(onChange)
                         order = 1,
                         type = "select",
                         name = "Filter",
-                        desc = "Alt-click an item in the flyout to hide it. That adds it to the blacklist, or takes it off the whitelist.",
+                        desc = "Alt-click an item in the flyout to hide it.",
                         width = "double",
                         values = GearSwap.filterValues,
                         sorting = GearSwap.filterOrder,

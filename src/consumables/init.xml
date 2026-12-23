@@ -1,8 +1,8 @@
-<Ui xmlns="http://www.blizzard.com/wow/ui/">	
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Script file="init.lua"/>
-	<Script file="container.lua"/>
+	<Script file="catalog.lua"/>
 	<Script file="defaults.lua"/>
-	<Script file="preview.lua"/>
+	<Script file="picker.lua"/>
 	<Script file="options.ace.lua"/>
 	<Script file="options.eui.lua"/>
 </Ui>

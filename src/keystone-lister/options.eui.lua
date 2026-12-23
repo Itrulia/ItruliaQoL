@@ -146,7 +146,7 @@ end
 
 local function listingRows()
     return {
-        { text = "The requirements applicants must meet. When you list, both are capped at your own item level and rating, since the group finder rejects a listing you would not qualify for yourself." },
+        { text = "The requirements applicants must meet." },
         {
             pair = {
                 {

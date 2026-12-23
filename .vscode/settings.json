@@ -84,7 +84,14 @@
         "CooldownFrame_Set",
         "ITEM_INVENTORY_LOCATION_BAGS",
         "ITEM_INVENTORY_LOCATION_PLAYER",
-        "HEADER_COLON"
+        "HEADER_COLON",
+        "MerchantFrame",
+        "GetUnitName",
+        "RAID_CLASS_COLORS",
+        "LOCALIZED_CLASS_NAMES_MALE",
+        "UNKNOWNOBJECT",
+        "LE_PARTY_CATEGORY_INSTANCE",
+        "ExtraActionButton1"
     ],
     "Lua.diagnostics.disable": [
         "assign-type-mismatch"

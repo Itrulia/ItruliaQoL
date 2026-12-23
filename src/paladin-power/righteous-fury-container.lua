@@ -1,7 +1,8 @@
 local _, ItruliaQoL = ... ---@type string, ItruliaQoL
 
-local moduleName = "RighteousFuryAlert"
-local RighteousFuryAlert = ItruliaQoL:GetModule(moduleName)
+local moduleName = "PaladinPower"
+local PaladinPower = ItruliaQoL:GetModule(moduleName)
+local RighteousFury = PaladinPower.RighteousFury
 
 -- Aura reads are denied in combat, so the engine decides whether the buff is up. A group
 -- container shrinks to 1px when empty and grows to fit its button, so the missing alert
@@ -13,7 +14,7 @@ local presenceButtonWidth = 4096
 -- An empty include map matches every buff. Spell id 0 never matches.
 local noMatchIds = {[0] = true}
 
-function RighteousFuryAlert:GetPresenceFilters()
+function RighteousFury:GetPresenceFilters()
     if ItruliaQoL:IsSpellKnown(self.spellId) then
         return {includeSpellIDs = {[self.spellId] = true}}
     end
@@ -39,8 +40,8 @@ local function initialiseButton(button)
     pcall(button.SetIcon, button, icon)
 end
 
-function RighteousFuryAlert:EnsureContainer()
-    if self.container or not self.frame then
+function RighteousFury:EnsureContainer()
+    if self.container or self.containerDisabled or not self.frame then
         return self.container
     end
 
@@ -90,7 +91,7 @@ function RighteousFuryAlert:EnsureContainer()
     return container
 end
 
-function RighteousFuryAlert:UpdateContainerFilters()
+function RighteousFury:UpdateContainerFilters()
     if not self.container then
         return
     end
@@ -108,14 +109,33 @@ function RighteousFuryAlert:UpdateContainerFilters()
 end
 
 -- gated: the alert follows the container and vanishes while the buff is up.
-function RighteousFuryAlert:AnchorDisplay(frame, gated)
+function RighteousFury:AnchorDisplay(frame, gated)
     local display = frame.display
 
     display:ClearAllPoints()
 
     if gated and self.container and frame == self.frame then
-        display:SetPoint("TOPLEFT", self.container, "TOPRIGHT", -emptyContainerWidth, 0)
-    else
-        display:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
+        local anchored = pcall(display.SetPoint, display, "TOPLEFT", self.container, "TOPRIGHT", -emptyContainerWidth, 0)
+
+        if anchored then
+            return
+        end
+
+        self:DisableContainer("anchoring to the aura container is not allowed")
+        display:ClearAllPoints()
+    end
+
+    display:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
+end
+
+-- Newer clients refuse anchoring to an aura container, so the alert falls back to
+-- the Lua tracked expiration instead of being gated by the engine.
+function RighteousFury:DisableContainer(reason)
+    self.containerError = reason
+    self.containerDisabled = true
+
+    if self.container then
+        pcall(self.container.Hide, self.container)
+        self.container = nil
     end
 end

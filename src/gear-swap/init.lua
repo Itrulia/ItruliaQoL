@@ -93,6 +93,16 @@ local locationResults = {}
 
 local pendingSwaps = {}
 
+local function isOnUseTrinket(itemId)
+    if not itemId then
+        return false
+    end
+
+    local _, _, _, equipLocation = C_Item.GetItemInfoInstant(itemId)
+
+    return equipLocation == "INVTYPE_TRINKET" and C_Item.GetItemSpell(itemId) ~= nil
+end
+
 local function setCooldown(cooldown, start, duration, enable)
     if start and duration and canaccessvalue(start) and canaccessvalue(duration) and canaccessvalue(enable) then
         CooldownFrame_Set(cooldown, start, duration, enable)
@@ -464,10 +474,15 @@ function GearSwap:UpdateFlyoutCooldowns()
     end
 end
 
+function GearSwap:GetFlyoutIconSize()
+    return self.db.flyoutIconSize or self.db.iconSize
+end
+
 function GearSwap:RenderFlyout(entries)
     local flyout = self.flyout
-    local size = self.db.iconSize
+    local size = self:GetFlyoutIconSize()
     local step = size + self.db.spacing
+    local firstOffset = self.db.iconSize / 2 + self.db.spacing + size / 2
     local perLine = math.max(1, self.db.itemsPerLine)
     local direction = self.db.flyoutDirection
 
@@ -476,17 +491,18 @@ function GearSwap:RenderFlyout(entries)
         flyout.buttons[index] = button
 
         local line = math.floor((index - 1) / perLine)
-        local position = (index - 1) % perLine + 1
+        local along = firstOffset + ((index - 1) % perLine) * step
+        local across = line * step
         local offsetX, offsetY
 
         if direction == "DOWN" then
-            offsetX, offsetY = line * step, -position * step
+            offsetX, offsetY = across, -along
         elseif direction == "LEFT" then
-            offsetX, offsetY = -position * step, -line * step
+            offsetX, offsetY = -along, -across
         elseif direction == "RIGHT" then
-            offsetX, offsetY = position * step, -line * step
+            offsetX, offsetY = along, -across
         else
-            offsetX, offsetY = line * step, position * step
+            offsetX, offsetY = across, along
         end
 
         button.entry = entry
@@ -496,9 +512,8 @@ function GearSwap:RenderFlyout(entries)
         button.icon:SetTexture(entry.icon)
         button.cooldown:SetHideCountdownNumbers(not self.db.showCooldownNumbers)
 
-        if entry.quality > 1 then
-            local red, green, blue = C_Item.GetItemQualityColor(entry.quality)
-            button.border:SetBorderColor(red, green, blue, 1)
+        if isOnUseTrinket(entry.itemId) then
+            button.border:SetBorderColor(0, 1, 0, 1)
         else
             button.border:SetBorderColor(0, 0, 0, 1)
         end

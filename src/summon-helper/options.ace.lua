@@ -221,7 +221,7 @@ function SummonHelper:GetOptions(onChange)
                         type = "toggle",
                         width = "full",
                         name = "Remind me to put down a summoning stone",
-                        desc = "Warlock only. Shows when someone asks for a summon, unless the stone is on cooldown or the reminder already showed in the last 5 minutes.",
+                        desc = "Warlock only. Shows when someone asks for a summon.",
                         get = function()
                             return SummonHelper.db.stoneReminder
                         end,

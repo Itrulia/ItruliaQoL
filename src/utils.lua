@@ -197,6 +197,39 @@ function ItruliaQoL:InRaid()
     return inInstance and instanceType == "raid"
 end
 
+-- Whether addon code can read auras right now. While they are secret a read of a
+-- buff that is up returns nil as if it were missing, so callers keep what they last
+-- saw instead of reading. ShouldSpellAuraBeSecret answers for the moment it is
+-- asked, unlike GetSpellAuraSecrecy, which only says a spell can become secret.
+-- Without that API the safe answer is "not in combat".
+function ItruliaQoL:AreAurasReadable(probeSpellId)
+    local secrets = C_Secrets
+
+    if secrets and secrets.ShouldAurasBeSecret then
+        local ok, secret = pcall(secrets.ShouldAurasBeSecret)
+
+        if ok and secret ~= nil and canaccessvalue(secret) and secret then
+            return false
+        end
+    end
+
+    if probeSpellId and secrets and secrets.ShouldSpellAuraBeSecret then
+        local ok, secret = pcall(secrets.ShouldSpellAuraBeSecret, probeSpellId)
+
+        if ok and secret ~= nil and canaccessvalue(secret) then
+            return not secret
+        end
+    end
+
+    if InCombatLockdown() then
+        return false
+    end
+
+    local affectingCombat = UnitAffectingCombat("player")
+
+    return not (canaccessvalue(affectingCombat) and affectingCombat)
+end
+
 function ItruliaQoL:IsSpellKnown(spellId)
     if not spellId then
         return

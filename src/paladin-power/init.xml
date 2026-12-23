@@ -1,0 +1,16 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Script file="init.lua"/>
+	<Script file="spells.lua"/>
+	<Script file="roster.lua"/>
+	<Script file="comm.lua"/>
+	<Script file="assignments.lua"/>
+	<Script file="buffs.lua"/>
+	<Script file="righteous-fury.lua"/>
+	<Script file="righteous-fury-container.lua"/>
+	<Script file="bar.lua"/>
+	<Script file="window.lua"/>
+	<Script file="defaults.lua"/>
+	<Script file="preview.lua"/>
+	<Script file="options.ace.lua"/>
+	<Script file="options.eui.lua"/>
+</Ui>

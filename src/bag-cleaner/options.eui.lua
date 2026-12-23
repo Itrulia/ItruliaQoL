@@ -38,7 +38,37 @@ local function itemIcons(category)
     items[#items + 1] = {
         glyph = "+",
         label = "Add",
-        tooltip = "Drop an item here, or click while holding one. Clicking with an empty cursor opens a list of your bag items.",
+        tooltip = "Drop an item here, or click to pick one from your bags.",
+        onClick = addFromCursor,
+        onReceiveDrag = addFromCursor,
+    }
+
+    return items
+end
+
+local function neverSellIcons()
+    local items = {}
+
+    for _, itemId in ipairs(BagCleaner:GetSortedNeverSell()) do
+        items[#items + 1] = {
+            icon = BagCleaner:GetItemIcon(itemId),
+            label = BagCleaner:GetItemName(itemId),
+            itemId = itemId,
+            tooltip = "Click to remove.",
+            onClick = function()
+                BagCleaner:RemoveNeverSell(itemId)
+            end,
+        }
+    end
+
+    local function addFromCursor()
+        BagCleaner:AddNeverSellFromCursor()
+    end
+
+    items[#items + 1] = {
+        glyph = "+",
+        label = "Add",
+        tooltip = "Drop an item here.",
         onClick = addFromCursor,
         onReceiveDrag = addFromCursor,
     }
@@ -77,7 +107,7 @@ local function categoryRows(category)
             {
                 type = "select",
                 label = "Action",
-                tooltip = "Sell at vendor sells the items the next time you open a merchant. Items without a sell price are left alone.",
+                tooltip = "What happens to the items in this category.",
                 values = BagCleaner.actionValues,
                 order = BagCleaner.actionOrder,
                 get = function()
@@ -91,7 +121,7 @@ local function categoryRows(category)
             {
                 type = "select",
                 label = "When",
-                tooltip = "Low bag space only deletes enough stacks to get back to the free slot threshold, cheapest first.",
+                tooltip = "When the items in this category get cleaned up.",
                 values = BagCleaner.conditionValues,
                 order = BagCleaner.conditionOrder,
                 refresh = true,
@@ -112,7 +142,7 @@ local function categoryRows(category)
                         {
                             type = "slider",
                             label = "Free slots below",
-                            tooltip = "Only free slots in your regular bags count. Quivers, ammo pouches, soul bags and the reagent bag are ignored, and only stacks in regular bags are deleted to make room.",
+                            tooltip = "Cleans up once your bags have fewer free slots than this.",
                             min = 1,
                             max = 40,
                             step = 1,
@@ -132,7 +162,7 @@ local function categoryRows(category)
             {
                 type = "toggle",
                 label = "Ask first",
-                tooltip = "Shows a prompt for each item before it is deleted or sold. Choosing Keep stops the prompts for that item until you reload.",
+                tooltip = "Asks before an item is deleted or sold.",
                 get = function()
                     return category.ask
                 end,
@@ -148,7 +178,7 @@ local function categoryRows(category)
             {
                 type = "input",
                 label = "Add item",
-                tooltip = "An item ID, an item link (shift-click an item into the box) or the name of an item you have seen this session.",
+                tooltip = "An item ID, link or name.",
                 width = 140,
                 get = function()
                     return ""
@@ -195,6 +225,55 @@ function BagCleaner:GetEUIOptions()
                     BagCleaner:AddCategory(value)
                 end,
             },
+        } },
+        { header = "Auction House" },
+        { pair = {
+            {
+                type = "toggle",
+                label = "Sell low value items",
+                tooltip = "Asks at merchants whether to sell items that are worth little more on the auction house than at a vendor.",
+                refresh = true,
+                get = function()
+                    return BagCleaner.db.auctionSell
+                end,
+                set = function(value)
+                    BagCleaner.db.auctionSell = value
+                end,
+            },
+            {
+                type = "slider",
+                label = "Max difference (silver)",
+                tooltip = "How much more an item can be worth on the auction house and still be sold.",
+                min = 0,
+                max = 99,
+                step = 1,
+                disabled = function()
+                    return not BagCleaner.db.auctionSell
+                end,
+                get = function()
+                    return BagCleaner:GetAuctionSellDifference()
+                end,
+                set = function(value)
+                    BagCleaner.db.auctionSellMaxDifference = value
+                end,
+            },
+        } },
+        { header = "Never Sell" },
+        { type = "icons", items = neverSellIcons() },
+        { pair = {
+            {
+                type = "input",
+                label = "Add item",
+                tooltip = "An item ID, link or name.",
+                width = 140,
+                get = function()
+                    return ""
+                end,
+                set = function(value)
+                    BagCleaner:AddNeverSell(value)
+                end,
+            },
+            { type = "empty" },
         } },
         { spacer = 8 },
     }

@@ -85,10 +85,16 @@ local function createRow(picker, index)
         GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
         GameTooltip:SetItemByID(row.entry.itemId)
 
-        local owner = BagCleaner:GetCategoryForItem(row.entry.itemId)
+        local others = {}
 
-        if owner and owner ~= picker.category then
-            GameTooltip:AddLine(("Currently in %s. Click to move it here."):format(owner.name), 1, 0.82, 0, true)
+        for _, category in ipairs(BagCleaner:GetCategoriesForItem(row.entry.itemId)) do
+            if category ~= picker.category then
+                others[#others + 1] = category.name
+            end
+        end
+
+        if #others > 0 then
+            GameTooltip:AddLine(("Also in %s."):format(table.concat(others, ", ")), 1, 0.82, 0, true)
         end
 
         GameTooltip:Show()
@@ -174,16 +180,17 @@ function BagCleaner:RenderItemPicker()
         row.entry = entry
 
         if entry then
-            local owner = self:GetCategoryForItem(entry.itemId)
+            local inCategory = picker.category and picker.category.items and picker.category.items[entry.itemId] or false
+            local inAny = self:GetCategoryForItem(entry.itemId) ~= nil
             local red, green, blue = C_Item.GetItemQualityColor(entry.quality or 1)
 
             row.icon:SetTexture(entry.icon or self:GetItemIcon(entry.itemId))
             row.name:SetText(entry.name)
             row.name:SetTextColor(red, green, blue)
             row.count:SetText(entry.count > 1 and entry.count or "")
-            row.check:SetShown(owner ~= nil)
-            row.check:SetDesaturated(owner ~= picker.category)
-            row.check:SetAlpha(owner == picker.category and 1 or 0.4)
+            row.check:SetShown(inAny)
+            row.check:SetDesaturated(not inCategory)
+            row.check:SetAlpha(inCategory and 1 or 0.4)
             row:Show()
         else
             row:Hide()

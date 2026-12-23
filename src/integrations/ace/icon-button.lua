@@ -6,9 +6,9 @@ local AceGUI = LibStub("AceGUI-3.0")
 
 local widgetType, widgetVersion = "ItruliaMacroIcon", 5
 
-if (AceGUI:GetWidgetVersion(widgetType) or 0) >= widgetVersion then
-    return
-end
+-- The drag variant is its own type so pooled macro icons never start dragging.
+-- A drag start reaches the option's func as its second argument, "DragStart".
+local dragWidgetType, dragWidgetVersion = "ItruliaDragIcon", 1
 
 local borderSize = 1
 local labelMargin = 3
@@ -125,7 +125,12 @@ local methods = {
     end,
 }
 
-local function Constructor()
+local function Control_OnDragStart(frame)
+    GameTooltip:Hide()
+    frame.obj:Fire("OnClick", "DragStart")
+end
+
+local function construct(kind, draggable)
     local frame = CreateFrame("Button", nil, UIParent)
     frame:Hide()
     frame:EnableMouse(true)
@@ -135,6 +140,11 @@ local function Constructor()
     frame:SetScript("OnReceiveDrag", function(widgetFrame)
         Control_OnClick(widgetFrame)
     end)
+
+    if draggable then
+        frame:RegisterForDrag("LeftButton")
+        frame:SetScript("OnDragStart", Control_OnDragStart)
+    end
 
     local border = frame:CreateTexture(nil, "BACKGROUND")
     border:SetColorTexture(0, 0, 0, 1)
@@ -158,7 +168,7 @@ local function Constructor()
         border = border,
         label = label,
         frame = frame,
-        type = widgetType,
+        type = kind,
     }
 
     for method, func in pairs(methods) do
@@ -170,4 +180,14 @@ local function Constructor()
     return AceGUI:RegisterAsWidget(widget)
 end
 
-AceGUI:RegisterWidgetType(widgetType, Constructor, widgetVersion)
+if (AceGUI:GetWidgetVersion(widgetType) or 0) < widgetVersion then
+    AceGUI:RegisterWidgetType(widgetType, function()
+        return construct(widgetType, false)
+    end, widgetVersion)
+end
+
+if (AceGUI:GetWidgetVersion(dragWidgetType) or 0) < dragWidgetVersion then
+    AceGUI:RegisterWidgetType(dragWidgetType, function()
+        return construct(dragWidgetType, true)
+    end, dragWidgetVersion)
+end

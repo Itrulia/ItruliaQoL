@@ -116,6 +116,7 @@ the row cannot hold a label and a dropdown at usable widths.
 { type = "input",   label=, tooltip=, width=, disabled=, refresh=, rebuild=, get=, set= }
 { type = "execute", label=, disabled=, refresh=, rebuild=, func= }
 { type = "icons",   items = { <icon>, <icon>, ... } }   -- grid of icon buttons
+{ type = "columns", columns = { { <icon>, ... }, ... } } -- icon buttons in columns
 { type = "multiselect", label=, tooltip=, items=, width=, maxVisible=, searchable=, disabled=, get=, set= }
 ```
 
@@ -258,7 +259,7 @@ the last row. `icon` must already be a texture (resolve spell ids to textures vi
 `C_Spell.GetSpellTexture` before building the row). `desaturated` is re-evaluated
 after each click, so state (e.g. "macro already exists") updates immediately.
 
-Three optional fields turn the grid into an item list with an add slot, the way
+Four optional fields turn the grid into an item list with an add slot, the way
 `BagCleaner` shows a category's items:
 
 | field | meaning |
@@ -266,6 +267,7 @@ Three optional fields turn the grid into an item list with an add slot, the way
 | `itemId` | the hover tooltip becomes the item's own tooltip, with `tooltip` added below it |
 | `glyph` | draws this text (e.g. `"+"`) on a dark square instead of `icon` |
 | `onReceiveDrag` | run when something is dropped on the icon, read it with `GetCursorInfo()` |
+| `onDragStart` | makes the icon draggable and runs when a left-button drag starts. Put something on the cursor here (e.g. `C_Item.PickupItem`) so another icon's `onReceiveDrag` can read it. `Consumables` uses this to move its items around its columns |
 
 ```lua
 { type = "icons", items = {
@@ -279,6 +281,23 @@ Three optional fields turn the grid into an item list with an add slot, the way
 A drop never fires `onClick`, but clicking while holding an item does, so an add
 slot wants the same function on both. Neither path rebuilds the page on its own:
 an edit that adds or removes icons calls `EllesmereUI:RefreshPage(true)` itself.
+
+### Icon columns (`columns`)
+
+The same icons as `icons`, but laid out in columns that fill top to bottom, side
+by side and centred. Columns that don't fit the panel width wrap onto a new band
+below. Each column is a list of `icons` items, with all the fields above.
+`Consumables` uses it so its settings show the items in the same columns as its
+bar, with a `"+"` at the end of each column and one more past the last column to
+start a new one.
+
+```lua
+{ type = "columns", columns = {
+    { <icon>, <icon>, <add slot> },
+    { <icon>, <add slot> },
+    { <new column slot> },
+} }
+```
 
 ### `get` / `set` signatures
 
@@ -520,8 +539,17 @@ local sectionByRow = {
 }
 ```
 
-A module that only loads on one client (RighteousFuryAlert is Forever only) is
+A module that only loads on one client (RuneforgeAlert is retail only) is
 listed there all the same. On the other client its key is never looked up.
+
+A module that draws more than one thing still gets one row. `PaladinPower`
+(Forever only) has a buff bar and the Righteous Fury alert, which used to be a
+module of its own. It sits in the main section, keeps the alert on its own
+"Righteous Fury" tab, and its `PreparePreview` shows the bar or the alert
+depending on the tab. The alert's frame and mover keep their old
+`RighteousFuryAlert` names, so saved positions carry over. Its settings live in
+`PaladinPower.db.righteousFury`, and a profile that still has a
+`RighteousFuryAlert` table is moved there on load.
 
 Any other module needs nothing registered: add `options.eui.lua` and the row
 appears. Should a section still outgrow 20 rows, it is split automatically into

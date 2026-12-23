@@ -17,8 +17,8 @@ Combat related:
 - Display if you are currently stealthed (disabled by default)
 - Display if you are in the correct druid form or warrior stance (disabled by default)
 - Display a reminder while your death knight weapons carry a runeforge your build does not want (disabled by default)
-- Display a ring counting down the defensive you have active, colored by how big it is, including the ones other people cast on you (disabled by default)
-- Display a reminder to press your self dispel while you carry a debuff it can remove, covering class dispels, Feign Death with Emergency Salve on hunters, Singe Magic on warlocks, and the dwarf racials (disabled by default)
+- Display a ring counting down your active defensive (disabled by default)
+- Display a reminder to use your self dispel while you have a debuff it can remove (disabled by default)
 - Display healer mana (disabled by default)
 - Display if you are missing a target (disabled by default)
 - Display a reminder when your potion is ready (disabled by default)
@@ -28,16 +28,18 @@ Combat related:
 
 Non combat related:
 - Turn your Mythic+ season best dungeons into clickable teleport buttons
-- List every keystone in your group on a movable button. You set the group title yourself, since only Blizzard's group finder can write it (disabled by default)
+- List a keystone from your group in the group finder with a movable button (disabled by default)
 - Make the cooldown manager accessible via `/cd`, `/cdm` or `/wa`
 - Automatically accept role checks when you sign up to a group
 - Remind you which Mythic+ group you joined
 - Automatically set your dungeon and raid difficulty when leaving an instance or reaching max level (disabled by default)
-- Replace the Blizzard raid frame manager with a movable bar of group actions and your own pull timers (disabled by default)
+- Replace the Blizzard raid frame manager with a movable bar of group actions and pull timers (disabled by default)
 - Display a circle around your cursor (disabled by default)
 - Display a dragonriding bar (disabled by default)
-- WoW Forever only: delete the items you put into categories from your bags, always or once bag space runs low, right away or after asking. Waylaid Crates come set up for deletion (disabled by default)
-- WoW Forever only: a bar of your trinkets, or any other slots you pick, with a flyout to swap in bag items, cooldowns on every icon and a blacklist or whitelist. Swaps picked in combat happen once it ends (disabled by default)
+- WoW Forever only: delete or sell the items you pick from your bags (disabled by default)
+- WoW Forever only: a bar of your equipped items with a flyout to swap in items from your bags (disabled by default)
+- WoW Forever only: track your consumables and whether their buffs are active (disabled by default)
+- WoW Forever only: assign paladin blessings and auras in sync with PallyPower, cast them from a bar and get reminded to keep Righteous Fury up
 
 Integrations into UI suites:
 - EllesmereUI (Unlocker & Settings)

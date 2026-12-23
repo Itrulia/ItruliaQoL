@@ -33,13 +33,52 @@ local function itemArgs(category)
         order = 10000,
         type = "execute",
         name = "Add",
-        desc = "Drop an item here, or click while holding one. Clicking with an empty cursor opens a list of your bag items.",
+        desc = "Drop an item here, or click to pick one from your bags.",
         dialogControl = "ItruliaMacroIcon",
         image = plusIcon,
         imageWidth = 36,
         imageHeight = 36,
         func = function()
             BagCleaner:AddItemFromCursor(category)
+        end,
+    }
+
+    return args
+end
+
+local function neverSellArgs()
+    local args = {}
+
+    for index, itemId in ipairs(BagCleaner:GetSortedNeverSell()) do
+        args["item" .. itemId] = {
+            order = index,
+            type = "execute",
+            name = function()
+                return BagCleaner:GetItemName(itemId)
+            end,
+            desc = "Click to remove.",
+            dialogControl = "ItruliaMacroIcon",
+            image = BagCleaner:GetItemIcon(itemId),
+            imageCoords = iconCoords,
+            imageWidth = 36,
+            imageHeight = 36,
+            func = function()
+                BagCleaner:RemoveNeverSell(itemId)
+            end,
+        }
+    end
+
+    args.addItem = {
+        order = 10000,
+        type = "execute",
+        name = "Add",
+        desc = "Drop an item here.",
+        dialogControl = "ItruliaMacroIcon",
+        image = plusIcon,
+        imageWidth = 36,
+        imageHeight = 36,
+        func = function()
+            BagCleaner:AddNeverSellFromCursor()
         end,
     }
 
@@ -84,7 +123,7 @@ local function categoryGroup(category, index)
                 order = 3,
                 type = "select",
                 name = "Action",
-                desc = "Sell at vendor sells the items the next time you open a merchant. Items without a sell price are left alone.",
+                desc = "What happens to the items in this category.",
                 values = BagCleaner.actionValues,
                 sorting = BagCleaner.actionOrder,
                 get = function()
@@ -99,7 +138,7 @@ local function categoryGroup(category, index)
                 order = 4,
                 type = "toggle",
                 name = "Ask first",
-                desc = "Shows a prompt for each item before it is deleted or sold. Choosing Keep stops the prompts for that item until you reload.",
+                desc = "Asks before an item is deleted or sold.",
                 get = function()
                     return category.ask
                 end,
@@ -112,7 +151,7 @@ local function categoryGroup(category, index)
                 order = 5,
                 type = "select",
                 name = "When",
-                desc = "Low bag space only deletes enough stacks to get back to the free slot threshold, cheapest first.",
+                desc = "When the items in this category get cleaned up.",
                 values = BagCleaner.conditionValues,
                 sorting = BagCleaner.conditionOrder,
                 get = function()
@@ -127,7 +166,7 @@ local function categoryGroup(category, index)
                 order = 6,
                 type = "range",
                 name = "Free slots below",
-                desc = "Only free slots in your regular bags count. Quivers, ammo pouches, soul bags and the reagent bag are ignored, and only stacks in regular bags are deleted to make room.",
+                desc = "Cleans up once your bags have fewer free slots than this.",
                 min = 1,
                 max = 40,
                 step = 1,
@@ -153,7 +192,7 @@ local function categoryGroup(category, index)
                 order = 8,
                 type = "input",
                 name = "Add item",
-                desc = "An item ID, an item link (shift-click an item into the box) or the name of an item you have seen this session.",
+                desc = "An item ID, link or name.",
                 get = function()
                     return ""
                 end,
@@ -185,6 +224,8 @@ function BagCleaner:BuildAceCategoryArgs()
     for index, category in ipairs(self:GetCategories()) do
         args["category" .. index] = categoryGroup(category, index)
     end
+
+    args.auctionSellSettings.args.neverSell.args = neverSellArgs()
 end
 
 function BagCleaner:GetOptions()
@@ -195,7 +236,7 @@ function BagCleaner:GetOptions()
         args = {
             description = {
                 type = "description",
-                name = "Deletes the items in your categories from your bags and reagent bag, either always or only when bag space runs low, and either right away or after asking you. The game only allows deleting items on a key press or a click into the world, so they are deleted on your next one. Your bank is never touched.\n\n",
+                name = "Deletes or sells the items you pick from your bags.\n\n",
                 width = "full",
                 order = 1,
             },
@@ -236,6 +277,64 @@ function BagCleaner:GetOptions()
                 set = function(_, value)
                     BagCleaner:AddCategory(value)
                 end,
+            },
+            auctionSellSettings = {
+                order = 5,
+                type = "group",
+                name = "Auction house",
+                inline = true,
+                args = {
+                    auctionSell = {
+                        order = 1,
+                        type = "toggle",
+                        width = "full",
+                        name = "Sell items worth little on the auction house",
+                        desc = "Asks at merchants whether to sell items that are worth little more on the auction house than at a vendor.",
+                        get = function()
+                            return BagCleaner.db.auctionSell
+                        end,
+                        set = function(_, value)
+                            BagCleaner.db.auctionSell = value
+                        end,
+                    },
+                    auctionSellMaxDifference = {
+                        order = 2,
+                        type = "range",
+                        name = "Max difference (silver)",
+                        desc = "How much more an item can be worth on the auction house and still be sold.",
+                        min = 0,
+                        max = 99,
+                        step = 1,
+                        disabled = function()
+                            return not BagCleaner.db.auctionSell
+                        end,
+                        get = function()
+                            return BagCleaner:GetAuctionSellDifference()
+                        end,
+                        set = function(_, value)
+                            BagCleaner.db.auctionSellMaxDifference = value
+                        end,
+                    },
+                    neverSell = {
+                        order = 3,
+                        type = "group",
+                        name = "Never sell",
+                        inline = true,
+                        args = {},
+                    },
+                    addNeverSell = {
+                        order = 4,
+                        type = "input",
+                        name = "Add item",
+                        desc = "An item ID, link or name.",
+                        get = function()
+                            return ""
+                        end,
+                        set = function(_, value)
+                            BagCleaner:AddNeverSell(value)
+                        end,
+                    },
+                },
             },
         },
     }

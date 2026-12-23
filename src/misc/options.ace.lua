@@ -45,6 +45,23 @@ function Misc:GetOptions(onChange)
                     Misc:RefreshConfig()
                 end,
             },
+            auctionHouseFavorites = {
+                order = 11,
+                type = "toggle",
+                width = "full",
+                name = "Sync auction house favorites",
+                desc = "Shares auction house favorites between all your characters. Existing favorites are added to the shared list, and only unfavoriting an item removes it everywhere.",
+                disabled = function()
+                    return not Misc.db.enabled
+                end,
+                get = function()
+                    return Misc.db.auctionHouseFavorites.enabled
+                end,
+                set = function(_, value)
+                    Misc.db.auctionHouseFavorites.enabled = value
+                    Misc:RefreshConfig()
+                end,
+            },
         }
     }
 end

@@ -26,7 +26,7 @@ function SelfDispelAlert:GetOptions(onChange)
             preview = ItruliaQoL:CreatePreviewOption(SelfDispelAlert),
             description = {
                 type = "description",
-                name = "Reminds you to use your self dispel while you have a debuff it can remove. Class dispels come first, then Feign Death with Emergency Salve on hunters and Singe Magic on warlocks with an imp or Grimoire of Sacrifice. The dwarf racials cover whatever debuff types are left\n\n",
+                name = "Reminds you to use your self dispel while you have a debuff it can remove\n\n",
                 width = "full",
                 order = 1,
             },

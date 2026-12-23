@@ -436,7 +436,7 @@ function DefensiveIndicator:GetOptions(onChange)
                 args = {
                     description = {
                         type = "description",
-                        name = "The buffs that count as defensives, split into tiers that each give the ring its own color. A higher tier replaces a lower one, and within a tier the most recent one wins. Externals are cast on you by other players, so they are tracked on every class.\n\n",
+                        name = "The buffs that count as defensives. Each tier gives the ring its own color.\n\n",
                         width = "full",
                         order = 1,
                     },

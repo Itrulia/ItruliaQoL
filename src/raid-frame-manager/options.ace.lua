@@ -48,7 +48,7 @@ function RaidFrameManager:GetOptions(onChange)
         args = {
             description = {
                 type = "description",
-                name = "Replaces Blizzard's raid frame manager with a movable bar of group actions and your own pull timers. The bar hides in combat, and while you are in a group without lead or assist, since none of its buttons work then.\n\n",
+                name = "Replaces Blizzard's raid frame manager with a movable bar of group actions and pull timers.\n\n",
                 width = "full",
                 order = 1,
             },

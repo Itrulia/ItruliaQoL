@@ -9,5 +9,8 @@ function Misc:GetDefaults()
         auctionHouseFilters = {
             enabled = false,
         },
+        auctionHouseFavorites = {
+            enabled = false,
+        },
     }
 end

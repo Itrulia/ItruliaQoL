@@ -15,7 +15,7 @@ function MacroFactory:GetOptions(onChange)
         args = {
             description = {
                 type = "description",
-                name = "Creates a set of handy macros. Click a button to create that macro. If one with the same name already exists, you'll be asked before it's overwritten. Macros you already have are greyed out.\n\n",
+                name = "Creates a set of handy macros. Click a button to create that macro.\n\n",
                 width = "full",
                 order = 1,
             },

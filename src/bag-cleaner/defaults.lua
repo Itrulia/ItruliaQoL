@@ -28,6 +28,10 @@ function BagCleaner:GetDefaults()
     return {
         enabled = false,
         announce = true,
+        auctionSell = false,
+        auctionSellMaxDifference = 10,
+        auctionSellKeep = {},
+        neverSell = {},
         categories = {
             {
                 name = "Waylaid Crates",

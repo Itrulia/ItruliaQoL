@@ -219,7 +219,7 @@ function SummonHelper:GetEUIOptions()
                     {
                         type = "toggle",
                         label = "Stone reminder",
-                        tooltip = "Warlock only. Shows when someone asks for a summon, unless the stone is on cooldown or the reminder already showed in the last 5 minutes.",
+                        tooltip = "Warlock only. Shows when someone asks for a summon.",
                         get = function()
                             return SummonHelper.db.stoneReminder
                         end,

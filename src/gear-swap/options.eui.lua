@@ -46,7 +46,7 @@ local function listRows(listKey)
             {
                 type = "input",
                 label = "Add item",
-                tooltip = "An item ID, an item link (shift-click an item into the box) or the name of an item you have seen this session.",
+                tooltip = "An item ID, link or name.",
                 width = 140,
                 get = function()
                     return ""
@@ -143,19 +143,34 @@ function GearSwap:GetEUIOptions()
             },
             {
                 type = "slider",
-                label = "Spacing",
-                min = 0,
-                max = 20,
+                label = "Flyout icon size",
+                tooltip = "Size of the items in the flyout that opens over a slot.",
+                min = 16,
+                max = 64,
                 step = 1,
                 get = function()
-                    return GearSwap.db.spacing
+                    return GearSwap:GetFlyoutIconSize()
                 end,
                 set = function(value)
-                    GearSwap.db.spacing = value
+                    GearSwap.db.flyoutIconSize = value
                     apply()
                 end,
             },
         } },
+        {
+            type = "slider",
+            label = "Spacing",
+            min = 0,
+            max = 20,
+            step = 1,
+            get = function()
+                return GearSwap.db.spacing
+            end,
+            set = function(value)
+                GearSwap.db.spacing = value
+                apply()
+            end,
+        },
         { pair = {
             {
                 type = "slider",
@@ -190,7 +205,7 @@ function GearSwap:GetEUIOptions()
             {
                 type = "select",
                 label = "Filter",
-                tooltip = "Alt-click an item in the flyout to hide it. That adds it to the blacklist, or takes it off the whitelist.",
+                tooltip = "Alt-click an item in the flyout to hide it.",
                 values = GearSwap.filterValues,
                 order = GearSwap.filterOrder,
                 rebuild = true,

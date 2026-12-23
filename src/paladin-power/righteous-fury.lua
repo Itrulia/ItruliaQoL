@@ -1,15 +1,21 @@
 local addonName, ItruliaQoL = ... ---@type string, ItruliaQoL
-local moduleName = "RighteousFuryAlert"
+local moduleName = "PaladinPower"
 
 local LSM = ItruliaQoL.LSM
 local LEM = ItruliaQoL.LEM
 local E = ItruliaQoL.E
 
-local RighteousFuryAlert = ItruliaQoL:NewModule(moduleName)
+local PaladinPower = ItruliaQoL:GetModule(moduleName)
+local RighteousFury = PaladinPower.RighteousFury
+
+-- The frame and mover keep the names the standalone Righteous Fury Alert had, so
+-- positions saved by ElvUI, EllesmereUI and Edit Mode carry over.
+local frameName = addonName .. "RighteousFuryAlert"
+local moverName = "RighteousFuryAlert"
 
 local righteousFurySpellId = 25780
-RighteousFuryAlert.spellId = righteousFurySpellId
-RighteousFuryAlert.clipMargin = 4
+RighteousFury.spellId = righteousFurySpellId
+RighteousFury.clipMargin = 4
 local righteousFuryDuration = 1800
 local improvedRighteousFuryTalents = {20468, 20469, 20470}
 local expiringThreshold = 180
@@ -17,20 +23,21 @@ local iconGap = 4
 local iconZoom = (1 - 1 / 1.3) / 2
 local tickInterval = 0.5
 
--- Aura reads throw or quietly return nil in combat on Forever, so a read only counts
--- out of combat. In combat the last known expiration stands, moved forward by casts.
+-- Secret auras read as missing on Forever, in combat and for whole battlegrounds. A
+-- found buff always counts, a miss only while auras are readable. Otherwise the last
+-- known expiration stands, moved forward by casts.
 -- nil means missing, 0 means present without an expiration.
-RighteousFuryAlert.expirationTime = nil
+RighteousFury.expirationTime = nil
 
-local function safeRegisterEvent(frame, event)
-    pcall(frame.RegisterEvent, frame, event)
+function RighteousFury:GetSpellName()
+    return C_Spell.GetSpellName(righteousFurySpellId)
 end
 
-function RighteousFuryAlert:ReadAura()
-    if UnitAffectingCombat("player") then
-        return
-    end
+function RighteousFury:IsKnown()
+    return PaladinPower.isPaladin and ItruliaQoL:IsSpellKnown(righteousFurySpellId)
+end
 
+function RighteousFury:ReadAura()
     local ok, aura = pcall(C_UnitAuras.GetPlayerAuraBySpellID, righteousFurySpellId)
 
     if not ok or issecretvalue(aura) then
@@ -38,7 +45,9 @@ function RighteousFuryAlert:ReadAura()
     end
 
     if not aura then
-        self.expirationTime = nil
+        if ItruliaQoL:AreAurasReadable(righteousFurySpellId) then
+            self.expirationTime = nil
+        end
 
         return
     end
@@ -52,12 +61,8 @@ function RighteousFuryAlert:ReadAura()
     self.expirationTime = expirationTime
 end
 
-function RighteousFuryAlert:IsRelevant()
-    if ItruliaQoL.playerClass ~= "PALADIN" then
-        return false
-    end
-
-    if not ItruliaQoL:IsSpellKnown(righteousFurySpellId) then
+function RighteousFury:IsRelevant()
+    if not self:IsKnown() then
         return false
     end
 
@@ -74,9 +79,32 @@ function RighteousFuryAlert:IsRelevant()
     return false
 end
 
+-- Seconds left, math.huge without an expiration, nil when missing.
+function RighteousFury:GetRemaining()
+    if not self.expirationTime then
+        return nil
+    end
+
+    if self.expirationTime == 0 then
+        return math.huge
+    end
+
+    local remaining = self.expirationTime - GetTime()
+
+    if remaining <= 0 then
+        return nil
+    end
+
+    return remaining
+end
+
+function RighteousFury:IsExpiring(remaining)
+    return remaining ~= nil and remaining <= expiringThreshold
+end
+
 -- "missing", "expiring" or nil when nothing should show. With a container, "missing"
 -- is only a candidate: the engine hides it while the buff is up.
-function RighteousFuryAlert:GetState()
+function RighteousFury:GetState()
     if not self:IsRelevant() then
         return nil
     end
@@ -102,7 +130,7 @@ function RighteousFuryAlert:GetState()
     return nil
 end
 
-function RighteousFuryAlert:GetText(state)
+function RighteousFury:GetText(state)
     if not self.db.showText then
         return ""
     end
@@ -114,24 +142,32 @@ function RighteousFuryAlert:GetText(state)
     return self.db.missingText or ""
 end
 
-local function OnEvent(self, event, unit, castGUID, spellId)
-    if event == "UNIT_SPELLCAST_SUCCEEDED" then
-        if not issecretvalue(spellId) and spellId == righteousFurySpellId then
-            RighteousFuryAlert.expirationTime = GetTime() + righteousFuryDuration
-        end
-    elseif event == "PLAYER_DEAD" then
-        RighteousFuryAlert.expirationTime = nil
-    elseif event == "SPELLS_CHANGED" then
-        RighteousFuryAlert:UpdateContainerFilters()
-        RighteousFuryAlert:ReadAura()
-    else
-        RighteousFuryAlert:ReadAura()
+function RighteousFury:OnStateChanged()
+    if self.active and self.frame then
+        self.frame:UpdateAlert()
     end
 
-    self:UpdateAlert()
+    PaladinPower:UpdateBarState()
 end
 
-local function OnUpdate(self, elapsed)
+local function OnTrackerEvent(_, event, _, _, spellId)
+    if event == "UNIT_SPELLCAST_SUCCEEDED" then
+        if not issecretvalue(spellId) and spellId == righteousFurySpellId then
+            RighteousFury.expirationTime = GetTime() + righteousFuryDuration
+        end
+    elseif event == "PLAYER_DEAD" then
+        RighteousFury.expirationTime = nil
+    elseif event == "SPELLS_CHANGED" then
+        RighteousFury:UpdateContainerFilters()
+        RighteousFury:ReadAura()
+    else
+        RighteousFury:ReadAura()
+    end
+
+    RighteousFury:OnStateChanged()
+end
+
+local function OnAlertUpdate(self, elapsed)
     self.timeSinceLastUpdate = (self.timeSinceLastUpdate or 0) + elapsed
 
     if self.timeSinceLastUpdate < tickInterval then
@@ -142,33 +178,75 @@ local function OnUpdate(self, elapsed)
     self:UpdateAlert()
 end
 
-function RighteousFuryAlert:GenerateFrame(name, parent)
+function RighteousFury:SetTracking(enabled)
+    if enabled and not self.tracker then
+        local tracker = CreateFrame("frame")
+
+        tracker:RegisterEvent("PLAYER_ENTERING_WORLD")
+        tracker:RegisterEvent("PLAYER_REGEN_ENABLED")
+        tracker:RegisterEvent("PLAYER_DEAD")
+        tracker:RegisterEvent("PLAYER_ALIVE")
+        tracker:RegisterEvent("PLAYER_UNGHOST")
+        tracker:RegisterEvent("SPELLS_CHANGED")
+        tracker:RegisterEvent("GROUP_ROSTER_UPDATE")
+        tracker:RegisterUnitEvent("UNIT_AURA", "player")
+        tracker:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
+        tracker:RegisterUnitEvent("UNIT_ENTERED_VEHICLE", "player")
+        tracker:RegisterUnitEvent("UNIT_EXITED_VEHICLE", "player")
+        pcall(tracker.RegisterEvent, tracker, "PLAYER_ROLES_ASSIGNED")
+        pcall(tracker.RegisterEvent, tracker, "PLAYER_TALENT_UPDATE")
+        pcall(tracker.RegisterEvent, tracker, "TRAIT_CONFIG_UPDATED")
+
+        self.tracker = tracker
+    end
+
+    if self.tracker then
+        self.tracker:SetScript("OnEvent", enabled and OnTrackerEvent or nil)
+    end
+
+    if enabled then
+        self:ReadAura()
+    end
+end
+
+function RighteousFury:GenerateFrame(name, parent)
+    ---@class RighteousFuryAlertFrame : Frame
+    ---@field clip Frame
+    ---@field display Frame
+    ---@field icon Frame
+    ---@field text FontString
+    ---@field state string?
+    ---@field gated boolean?
+    ---@field timeSinceLastUpdate number?
     local frame = CreateFrame("frame", name, parent or UIParent)
     PixelUtil.SetPoint(frame, "CENTER", frame:GetParent() or UIParent, "CENTER", 0, 150)
     PixelUtil.SetSize(frame, 28, 28)
 
     frame.clip = CreateFrame("frame", nil, frame)
-    frame.clip:SetPoint("TOPLEFT", frame, "TOPLEFT", -RighteousFuryAlert.clipMargin, RighteousFuryAlert.clipMargin)
-    frame.clip:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", RighteousFuryAlert.clipMargin, -RighteousFuryAlert.clipMargin)
+    frame.clip:SetPoint("TOPLEFT", frame, "TOPLEFT", -RighteousFury.clipMargin, RighteousFury.clipMargin)
+    frame.clip:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", RighteousFury.clipMargin, -RighteousFury.clipMargin)
     frame.clip:SetClipsChildren(true)
 
     frame.display = CreateFrame("frame", nil, frame.clip)
     frame.display:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
     frame.display:Hide()
 
-    frame.icon = CreateFrame("frame", nil, frame.display)
-    frame.icon.texture = frame.icon:CreateTexture(nil, "ARTWORK")
-    frame.icon.texture:SetAllPoints()
-    frame.icon.texture:SetTexCoord(iconZoom, 1 - iconZoom, iconZoom, 1 - iconZoom)
-    frame.icon.border = ItruliaQoL:CreateBorder(frame.icon, 0, 0, 0, 1)
+    ---@class RighteousFuryAlertIcon : Frame
+    ---@field texture Texture
+    local icon = CreateFrame("frame", nil, frame.display)
+    icon.texture = icon:CreateTexture(nil, "ARTWORK")
+    icon.texture:SetAllPoints()
+    icon.texture:SetTexCoord(iconZoom, 1 - iconZoom, iconZoom, 1 - iconZoom)
+    icon.border = ItruliaQoL:CreateBorder(icon, 0, 0, 0, 1)
+    frame.icon = icon
 
     frame.text = frame.display:CreateFontString(nil, "OVERLAY")
     frame.text:SetFont(LSM:Fetch("font", "Expressway"), 14, "OUTLINE")
     frame.text:SetJustifyH("CENTER")
 
     function frame:Layout(state)
-        local db = RighteousFuryAlert.db
-        local text = RighteousFuryAlert:GetText(state)
+        local db = RighteousFury.db
+        local text = RighteousFury:GetText(state)
         local showText = text ~= ""
         local showIcon = db.showIcon
         local textWidth = 0
@@ -176,7 +254,7 @@ function RighteousFuryAlert:GenerateFrame(name, parent)
 
         self.text:SetText(text)
         self.text:SetShown(showText)
-        self.icon:SetShown(showIcon)
+        icon:SetShown(showIcon)
 
         if showText then
             textWidth = self.text:GetStringWidth()
@@ -202,15 +280,15 @@ function RighteousFuryAlert:GenerateFrame(name, parent)
         PixelUtil.SetSize(self, math.max(width, 1), math.max(height, 1))
         PixelUtil.SetSize(self.display, math.max(width, 1), math.max(height, 1))
 
-        self.icon:ClearAllPoints()
+        icon:ClearAllPoints()
         self.text:ClearAllPoints()
 
         if showIcon then
-            PixelUtil.SetPoint(self.icon, "LEFT", self.display, "LEFT", 0, 0)
+            PixelUtil.SetPoint(icon, "LEFT", self.display, "LEFT", 0, 0)
         end
 
         if showText and showIcon then
-            PixelUtil.SetPoint(self.text, "LEFT", self.icon, "RIGHT", iconGap, 0)
+            PixelUtil.SetPoint(self.text, "LEFT", icon, "RIGHT", iconGap, 0)
         elseif showText then
             self.text:SetPoint(db.font.justifyH or "CENTER")
         end
@@ -224,7 +302,7 @@ function RighteousFuryAlert:GenerateFrame(name, parent)
 
         if self.gated ~= gated then
             self.gated = gated
-            RighteousFuryAlert:AnchorDisplay(self, gated)
+            RighteousFury:AnchorDisplay(self, gated)
         end
 
         self.display:Show()
@@ -237,7 +315,7 @@ function RighteousFuryAlert:GenerateFrame(name, parent)
             return
         end
 
-        local state = RighteousFuryAlert:GetState()
+        local state = RighteousFury:GetState()
 
         if state then
             self:ShowAlert(state, state == "missing")
@@ -247,7 +325,7 @@ function RighteousFuryAlert:GenerateFrame(name, parent)
     end
 
     function frame:UpdateStyles()
-        local db = RighteousFuryAlert.db
+        local db = RighteousFury.db
         local font = db.font
 
         if not E then
@@ -258,11 +336,11 @@ function RighteousFuryAlert:GenerateFrame(name, parent)
         self:SetFrameStrata(font.frameStrata or "BACKGROUND")
         self:SetFrameLevel(font.frameLevel or 1)
 
-        self.icon.texture:SetTexture(C_Spell.GetSpellTexture(righteousFurySpellId))
-        PixelUtil.SetSize(self.icon, db.iconSize, db.iconSize)
-        self.icon.border:SetFrameStrata(self.icon:GetFrameStrata())
-        self.icon.border:SetFrameLevel(self.icon:GetFrameLevel() + 2)
-        self.icon.border:UpdateSize()
+        icon.texture:SetTexture(C_Spell.GetSpellTexture(righteousFurySpellId))
+        PixelUtil.SetSize(icon, db.iconSize, db.iconSize)
+        icon.border:SetFrameStrata(icon:GetFrameStrata())
+        icon.border:SetFrameLevel(icon:GetFrameLevel() + 2)
+        icon.border:UpdateSize()
 
         self.text:SetFont(LSM:Fetch("font", font.fontFamily), font.fontSize, font.fontOutline)
         self.text:SetJustifyH(font.justifyH or "CENTER")
@@ -282,47 +360,32 @@ function RighteousFuryAlert:GenerateFrame(name, parent)
     return frame
 end
 
-function RighteousFuryAlert:EnsureFrame()
+function RighteousFury:EnsureFrame()
     if self.frame then
         return self.frame
     end
 
-    local frame = self:GenerateFrame(addonName .. moduleName)
+    local frame = self:GenerateFrame(frameName)
     self.frame = frame
 
-    if ItruliaQoL.playerClass == "PALADIN" then
-        frame:RegisterEvent("PLAYER_ENTERING_WORLD")
-        frame:RegisterEvent("PLAYER_REGEN_ENABLED")
-        frame:RegisterEvent("PLAYER_DEAD")
-        frame:RegisterEvent("PLAYER_ALIVE")
-        frame:RegisterEvent("PLAYER_UNGHOST")
-        frame:RegisterEvent("SPELLS_CHANGED")
-        frame:RegisterEvent("GROUP_ROSTER_UPDATE")
-        frame:RegisterUnitEvent("UNIT_AURA", "player")
-        frame:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
-        frame:RegisterUnitEvent("UNIT_ENTERED_VEHICLE", "player")
-        frame:RegisterUnitEvent("UNIT_EXITED_VEHICLE", "player")
-        safeRegisterEvent(frame, "PLAYER_ROLES_ASSIGNED")
-        safeRegisterEvent(frame, "PLAYER_TALENT_UPDATE")
-        safeRegisterEvent(frame, "TRAIT_CONFIG_UPDATED")
-
+    if PaladinPower.isPaladin then
         self:EnsureContainer()
     end
 
     if E then
-        E:CreateMover(frame, frame:GetName() .. "Mover", moduleName, nil,
+        E:CreateMover(frame, frame:GetName() .. "Mover", moverName, nil,
             nil,
             nil,
             "ALL,ITRULIA",
             function()
-                return self.db.enabled
+                return PaladinPower.db.enabled and self.db.enabled
             end,
             addonName .. "," .. moduleName
         )
     elseif ItruliaQoL.EUI then
-        ItruliaQoL:CreateEUIMover(self, frame, moduleName)
+        ItruliaQoL:CreateEUIMover(self, frame, moverName)
     else
-        LEM:AddFrame(frame, function(_, layoutName, point, x, y)
+        LEM:AddFrame(frame, function(_, _, point, x, y)
             self.db.point = {point = point, x = x, y = y}
         end, self:GetDefaults().point)
     end
@@ -330,67 +393,39 @@ function RighteousFuryAlert:EnsureFrame()
     return frame
 end
 
-function RighteousFuryAlert:OnInitialize()
-    local profile = ItruliaQoL.db.profile
-    profile.RighteousFuryAlert = profile.RighteousFuryAlert or self:GetDefaults()
-    self.db = profile.RighteousFuryAlert
-end
+function RighteousFury:Refresh()
+    local moduleEnabled = PaladinPower.db.enabled
 
-function RighteousFuryAlert:RefreshConfig()
-    local profile = ItruliaQoL.db.profile
-    profile.RighteousFuryAlert = profile.RighteousFuryAlert or self:GetDefaults()
-    self.db = profile.RighteousFuryAlert
+    self:SetTracking(moduleEnabled and PaladinPower.isPaladin)
+    self.active = moduleEnabled and self.db.enabled
 
-    if self.db.enabled then
+    if self.active then
         local frame = self:EnsureFrame()
 
         frame:UpdateStyles()
-        frame:SetScript("OnEvent", OnEvent)
 
-        if ItruliaQoL.playerClass == "PALADIN" then
-            frame:SetScript("OnUpdate", OnUpdate)
+        if PaladinPower.isPaladin then
+            frame:SetScript("OnUpdate", OnAlertUpdate)
         end
 
         self:ReadAura()
         frame:UpdateAlert()
     elseif self.frame then
-        self.frame:SetScript("OnEvent", nil)
         self.frame:SetScript("OnUpdate", nil)
         self.frame.display:Hide()
     end
 end
 
-function RighteousFuryAlert:ApplyFontSettings(font)
-    self.db.font.fontFamily = font.fontFamily
-    self.db.font.fontOutline = font.fontOutline
-    self.db.font.fontShadowColor = font.fontShadowColor
-    self.db.font.fontShadowXOffset = font.fontShadowXOffset
-    self.db.font.fontShadowYOffset = font.fontShadowYOffset
-    self.db.font.justifyH = font.justifyH
-
-    if self.frame then
+function RighteousFury:Restyle()
+    if self.active and self.frame then
         self.frame:UpdateStyles()
     end
 end
 
-function RighteousFuryAlert:OnEnable()
-    self:RefreshConfig()
-end
-
-function RighteousFuryAlert:ToggleTestMode()
-    if not self.db.enabled or not self.frame then
+function RighteousFury:ToggleTestMode()
+    if not self.active or not self.frame then
         return
     end
 
     self.frame:UpdateAlert()
-end
-
-function RighteousFuryAlert:RegisterOptions(parentOptions)
-    parentOptions.args[moduleName] = self:GetOptions(function()
-        if self.frame then
-            self.frame:UpdateStyles()
-        end
-
-        ItruliaQoL:RefreshPreview(self)
-    end)
 end
